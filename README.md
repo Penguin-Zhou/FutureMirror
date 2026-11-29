@@ -646,7 +646,7 @@ cd backend && pytest -q                 # 冒烟 + 鉴权 + 评分引擎 + LLM �
 # 前端（Node 直跑，无需浏览器；jsdom 测试需先执行 npm install，jsdom 已在 devDependencies）
 
 # 一条命令跑完「规范 + 全部断言」的门禁（提交前必过）
-npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3138 项断言
+npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3181 项断言
 npm run validate:demo                   # 静态验证：JS 语法 / DOM id 引用 / onclick 处理器 / 标签配平
 npm run test:demo                       # 无头逻辑测试（217 项）
 node scripts/test-v15-jsdom.js          # 工作台互动（32 项）
@@ -676,7 +676,7 @@ node scripts/test-v53-jsdom.js          # 对话式匹配：答满态出口 / �
 node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / 标尺同源 / 刻度 / 窄屏报头（55 项）
 ```
 
-合计 **3138 项前端断言 + 89 项后端单测**，全部通过。
+合计 **3181 项前端断言 + 89 项后端单测**，全部通过。
 
 前端浏览器内还内置「开发者模式 → 工程自检」断言（快捷键 `Ctrl+Shift+J`，密码 `FM2026`）。
 
@@ -754,7 +754,7 @@ node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / �
 | README（问题/功能/安装/使用/示例） | ✅  | 本文件                                                                                                                                                                               |
 | `.env.example`（无真实密钥）  | ✅  | `backend/.env.example` + 根目录                                                                                                                                                      |
 | Git 真实提交历史             | ✅  | 分阶段提交，非一次性推送                                                                                                                                                                      |
-| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 89 项 + 前端 3138 项断言                                                                                                                                                        |
+| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 89 项 + 前端 3181 项断言                                                                                                                                                        |
 | 单文件静态演示页               | ✅  | `public/futuremirror-demo.html`                                                                                                                                                   |
 | 演示视频 1080p MP4  | ✅  | <https://www.bilibili.com/video/BV1tZ4i6WEZL/> （6 分 36 秒 / 1920×1080；直链备份 <https://futuremirror-demo.app.workbuddy.host/media/demo.mp4?sharecode=ZU6FKJDEK7> ，64.7MB 可下载；原始录制为 2562×1440 HEVC，已转码保证浏览器直放）                                                                                                    |
 | 技术文档（HTML 在线版）         | ✅  | <https://penguin-zhou.github.io/FutureMirror/docs/technical-doc.html> （国内镜像：<https://futuremirror-demo.app.workbuddy.host/docs/technical-doc.html?sharecode=ZU6FKJDEK7；仓库内> `docs/technical-doc.html`） |
@@ -979,6 +979,27 @@ Copyright (c) 2026 FutureMirror Team (面镜 FutureMirror 团队)
 - **身份不能按地址认**：修完存储才看清真正的问题——同一台机器连发 5 个请求，来源地址分别是 43.143 / 82.156 / 82.157 / 49.233 四个网段，`X-Real-IP` 同样在变（代理池）。按地址计额的结果就是线上 10 个并发被记成 **10 个 key**、额度一次没扣住。改为前端生成 `X-Anon-Id`（localStorage 随机串）随请求带上，服务端按它计额；标识缺失或不合法一律归到同一个共享主体，宁可共用一份额度，也不要因为认不出人而人人一份
 - **诊断字段**：`/api/health` 增加 `instance`（进程随机标识，用来数清起了几个实例）、`rate_store`（记账落点 / 主体数 / 兜底次数）、`proxy`（身份头形状）。这三个字段是这次排查能收敛的原因——`keys: 10` 一眼看出主体没有聚合，否则只能猜
 - **指标**：前端断言 **2953** 不变｜后端 pytest 83 → **89**（新增 6 项：跨实例共账 / 窗口过期 / 日上限 / 库挂兜底 / reset 清账 / 实例类型）
+
+### 1.0.0 · 增量 v87：排版纪律层——功能页的页头、数字与标签统一走一套排印规矩（2026.11.29）
+
+> 设计参照开源项目 makerjackie/shapeof.world 的公开设计规范学的是「手法」而非样式——
+> 一套字阶走全站、强调色只给最重要的东西、标签统一等宽小字距、数字永远等宽。
+> 该项目自有代码为 AGPL-3.0，因此**不引入它的任何代码**，实现全部自写，
+> 沿用本品牌的暖纸 / 墨 / 朱红；出处声明写在 CSS 注释里，口径可核查。
+
+- **页头眉标**：12 个功能页页头在标题上方挂「编号 + 分组」眉标（`[07 训练与评估]` 式），
+  等宽字体、.18em 字距、通栏发丝线；编号 01–12 按侧栏阅读序分配，与「输入与准备 /
+  训练与评估 / 我的 / 接入与设置」四个分组一一对应；工作台走指挥台带，无页头，不挂
+- **页题字阶上提**：h2 从定值 30px 改 `clamp(30px, 3.2vw, 38px)`，字距收到 -.025em；
+  描述限 46em 行宽、行距 1.8；窄屏回落 26px
+- **数字排法统一**：投递看板大数从无衬线 800 改衬线 700（与评分大数同一语言），统计标签
+  等宽字体 .14em 字距；全站等宽数字规矩（tabular-nums）在 v39 已立，本次补齐看板这一处
+- **空态气质**：锁定 / 空数据的一句话提示改衬线 15px——页面最空的时刻也守排印规矩
+- **规矩不破**：新层零投影、全直角、hover 只动描边、零 `!important`、不碰落地页
+  （landing 的规则仍在 landing.css / tech-layer.css）；亮 / 暗 / 1440 / 375 各截一轮验证
+- **许可口径**：shapeof.world 的设计规范文档（STYLE.md）是公开可读的，学手法不构成代码引入；
+  交付物里无其代码、无指向其仓库的链接，test-v87 有专项断言盯这件事
+- **指标**：前端断言 3138 → **3181**（新增 test-v87 共 43 项）｜jsdom 套件 55 → **56 套**
 
 ### 1.0.0 · 增量 v86：落地页星流——把首屏交给一片会随滚动叙事的星空（2026.11.29）
 

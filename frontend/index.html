@@ -248,7 +248,7 @@ try {
         <div class="spec-chip"><span>LLM</span><b>GLM-4-Flash</b></div>
         <div class="spec-chip"><span>Agents</span><b>5 席圆桌</b></div>
         <div class="spec-chip"><span>Scoring</span><b>确定性引擎 + LLM 增强</b></div>
-        <div class="spec-chip"><span>Tests</span><b>jsdom 3138 ／ pytest 89</b></div>
+        <div class="spec-chip"><span>Tests</span><b>jsdom 3181 ／ pytest 89</b></div>
       </aside>
     </div>
   </section>
@@ -269,7 +269,7 @@ try {
       <span class="tk">五维可解释评分 · 证据引用原话</span><span class="tk tk-sep">✦</span>
       <span class="tk">RAG 混合检索 + 五特征重排</span><span class="tk tk-sep">✦</span>
       <span class="tk">三级降级兜底</span><span class="tk tk-sep">✦</span>
-      <span class="tk">3138 项自动化断言</span><span class="tk tk-sep">✦</span>
+      <span class="tk">3181 项自动化断言</span><span class="tk tk-sep">✦</span>
       <span class="tk">真实 LLM 流式 · GLM-4-FLASH</span><span class="tk tk-sep">✦</span>
       <span class="tk">服务端评分落库</span><span class="tk tk-sep">✦</span>
       <span class="tk">端侧 MINILM 384 维向量</span><span class="tk tk-sep">✦</span>
@@ -279,7 +279,7 @@ try {
       <span class="tk">五维可解释评分 · 证据引用原话</span><span class="tk tk-sep">✦</span>
       <span class="tk">RAG 混合检索 + 五特征重排</span><span class="tk tk-sep">✦</span>
       <span class="tk">三级降级兜底</span><span class="tk tk-sep">✦</span>
-      <span class="tk">3138 项自动化断言</span><span class="tk tk-sep">✦</span>
+      <span class="tk">3181 项自动化断言</span><span class="tk tk-sep">✦</span>
       <span class="tk">真实 LLM 流式 · GLM-4-FLASH</span><span class="tk tk-sep">✦</span>
       <span class="tk">服务端评分落库</span><span class="tk tk-sep">✦</span>
       <span class="tk">端侧 MINILM 384 维向量</span><span class="tk tk-sep">✦</span>
@@ -1190,6 +1190,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="match">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">01</span>输入与准备</div>
       <h2><span class="ph-icon" data-ic="match">📄</span> 简历岗位匹配</h2>
       <p>上传简历 + 粘贴目标岗位 JD，AI 提取技能关键词，输出匹配度、能力缺口与补强建议。</p>
     </div>
@@ -1252,6 +1253,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="interview">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">05</span>训练与评估</div>
       <h2><span class="ph-icon" data-ic="interview">🎙️</span> 多 Agent 模拟面试</h2>
       <p>HR / 技术 / 压力面三位面试官轮转追问，观察员实时记录证据，教练生成学习路径。</p>
     </div>
@@ -1364,6 +1366,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="rag">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">06</span>训练与评估</div>
       <h2><span class="ph-icon" data-ic="rag">📖</span> RAG 面经问答</h2>
       <p>岗位 JD、企业面经、STAR 题库混合检索，答案强制附引用来源，从机制上降低幻觉。</p>
     </div>
@@ -1399,6 +1402,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="resume">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">02</span>输入与准备</div>
       <h2><span class="ph-icon" data-ic="resume">✍️</span> 简历优化工作台</h2>
       <p>6 维诊断（量化成果 / STAR / 动词力度 / 岗位匹配…）+ 逐条改写建议，可直接用 LLM 深度改写。</p>
     </div>
@@ -1520,6 +1524,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="career">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">03</span>输入与准备</div>
       <h2><span class="ph-icon" data-ic="career">🧭</span> 职业探索</h2>
       <p>选择专业 + 技能 + 兴趣，AI 匹配 <b class="js-career-count">24</b> 个岗位，给出技能对比与分步学习路径。</p>
     </div>
@@ -1601,6 +1606,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="mbti">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">04</span>输入与准备</div>
       <h2><span class="ph-icon" data-ic="mbti">🧠</span> MBTI 职业性格测评</h2>
       <p>4 维度 × 20 题情境量表 → 输出 16 型人格结果，自动同步到个人中心，供岗位推荐与面试建议参考。</p>
     </div>
@@ -1657,6 +1663,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="report">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">07</span>训练与评估</div>
       <h2><span class="ph-icon" data-ic="report">📊</span> 评估报告</h2>
       <p>五维雷达 + 每条证据引用对话原话 + 最弱维度动态生成 7 天学习路径 + 历史进步曲线。</p>
     </div>
@@ -1673,6 +1680,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
   <!-- 模型接入（v81）：原本折叠在面试页里的 LLM 面板，独立成页，顶栏与侧栏都能直达 -->
   <div class="app-page" data-page="gateway">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">12</span>接入与设置</div>
       <h2><span class="ph-icon" data-ic="bolt">🔌</span> 模型接入</h2>
       <p>三种运行方式随时切换：后端托管（推荐）、面板直连 Key、本地 Mock。切换即时生效，不影响进行中的面试。</p>
     </div>
@@ -1710,6 +1718,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
 
   <div class="app-page" data-page="profile">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">10</span>我的</div>
       <h2><span class="ph-icon" data-ic="profile">👤</span> 个人中心</h2>
       <p>自定义头像与求职信息——资料越完整，匹配度分析与职业探索推荐越准确。</p>
     </div>
@@ -1855,6 +1864,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="quiz">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">09</span>训练与评估</div>
       <h2><span class="ph-icon" data-ic="quiz">📝</span> 题库小测</h2>
       <p>知识点学习 + 限时模考 / 顺序练习 / 章节练习三种模式，错题自动收录错题本，每日一练打卡连签，学习数据全程可视化。VIP 解锁专属分类、错题本与无限次小测。</p>
     </div>
@@ -1879,6 +1889,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="plan">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">08</span>训练与评估</div>
       <h2><span class="ph-icon" data-ic="plan">🗓</span> 学习计划</h2>
       <p>把评估报告生成的 7 天学习路径落成可执行计划：每日专项任务、时间分配（学习 / 练习 / 复盘）与完成打卡，进度按账号本地保存。完成一次模拟面试后点「同步评估报告」，计划即按你的最弱维度重新生成。</p>
     </div>
@@ -1901,6 +1912,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
        ======================================================== -->
   <div class="app-page" data-page="jobs">
     <div class="page-header">
+      <div class="page-eyebrow"><span class="pe-no">11</span>我的</div>
       <h2><span class="ph-icon" data-ic="jobs">📋</span> 求职管理</h2>
       <p>投递看板记录每个机会的去向，面试复盘把真实面试转化为可回查的结论——与模拟面试的表现数据形成对流，闭合「练习 → 实战 → 再训练」闭环。</p>
     </div>

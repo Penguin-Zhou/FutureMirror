@@ -2163,3 +2163,107 @@
   #view-landing.landing-enter .hero-title .ht-l1 .ht-inner.is-split { animation: none; }
   .ht-frame, .bp-sheet .bs-needle { display: none; }
 }
+
+/* ============================================================
+ * ⑩ 排版纪律层（v87）
+ * ------------------------------------------------------------
+ * 设计参照 shapeof.world 的公开规范学的是「手法」而非样式：
+ * 一套字阶走全站、强调色只给最重要的东西、标签统一等宽小字距、
+ * 数字永远等宽。实现全部自写，沿用本品牌的暖纸 / 墨 / 朱红。
+ * 规矩不变：零投影、全直角、hover 只动描边。
+ * ============================================================ */
+
+/* ---- 1) 页头：编号眉标 + 字阶上提 ---- */
+.page-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.page-eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.page-eyebrow .pe-no {
+  padding: 2px 8px;
+  border: 1px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  letter-spacing: .08em;
+}
+.page-header h2 {
+  font-size: clamp(30px, 3.2vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+.page-header p {
+  margin-top: 10px;
+  max-width: 46em;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ---- 2) 数字：大数走衬线，计数走等宽 ---- */
+.board-stat {
+  padding: 18px 18px 14px;
+}
+.board-stat .bs-num {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.board-stat .bs-label {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+
+/* ---- 3) 表单：标签呼吸 + 聚焦走墨 ---- */
+.form-field label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+.form-field input,
+.form-field select,
+.form-field textarea:focus {
+  border-color: var(--ink);
+}
+
+/* ---- 4) 卡内小节标题：字距放开半档 ---- */
+.card-section-title {
+  letter-spacing: .02em;
+}
+
+/* ---- 5) 空态一句话：衬线提气质，字号上到正文档 ---- */
+.empty-state p {
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+/* ---- 6) 窄屏：字阶回落 ---- */
+@media (max-width: 720px) {
+  .page-header h2 {
+    font-size: 26px;
+  }
+  .page-eyebrow {
+    letter-spacing: .1em;
+  }
+  .board-stat .bs-num {
+    font-size: 26px;
+  }
+}
