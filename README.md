@@ -129,7 +129,7 @@
 | 主站（GitHub Pages） | <https://penguin-zhou.github.io/FutureMirror/>  | 与仓库同源，随 `gh-pages` 分支更新；构建时注入后端地址，跨域连接真实 API       |
 | 国内直连镜像           | <https://futuremirror-demo.app.workbuddy.host/?sharecode=ZU6FKJDEK7> | 由 FastAPI 后端同源托管（页面 + API + 文档 + 模型同一域名），国内网络直连更快；github.io 打不开时用这个 |
 
-**方式 2（本地离线）**：打开仓库内的 `public/futuremirror-demo.html`（约 1.1MB，所有 CSS/JS 内联，默认零外部请求）。
+**方式 2（本地离线）**：打开仓库内的 `public/futuremirror-demo.html`（约 1.8MB，所有 CSS/JS 内联，默认零外部请求）。
 
 ```bash
 # 本地离线演示（自动走本地 Mock 降级）：直接双击 public/futuremirror-demo.html
@@ -548,7 +548,7 @@ FastAPI 后端（backend/）── JWT 鉴权 ── SQLite 持久化（面试�
 | --------------- | ------------------------------- | --------------------------------------------------------------------------------- |
 | **FastAPI 后端**  | `backend/`                      | 演示版的后端适配层：JWT 鉴权、SQLite 持久化、GLM SSE 流式代理（API Key 只存服务端环境变量）、可解释评分引擎               |
 | **模块版前端**       | `frontend/`                     | 由单文件演示版机械拆分而成（44 个 JS 模块 + 3 层 CSS），行为与单文件版逐字节等价                                  |
-| **单文件演示版**      | `public/futuremirror-demo.html` | 零依赖、可离线运行的演示页（约 1.1MB，所有 CSS/JS 内联，默认零外部请求；仅主动点「加载端侧模型」时才从**同源 `models/`** 取一次权重） |
+| **单文件演示版**      | `public/futuremirror-demo.html` | 零依赖、可离线运行的演示页（约 1.8MB，所有 CSS/JS 内联，默认零外部请求；仅主动点「加载端侧模型」时才从**同源 `models/`** 取一次权重） |
 
 - **演示版与后端的关系**：演示版检测 `http://localhost:8000` 后端；在线则对话 / 登录 / 报告生成全部走后端（Key 零接触），离线则自动回退「浏览器直连 Key → 本地 Mock」，功能不减。
 - **单文件版与模块版的关系**：`scripts/split-frontend.js` 从单文件版按「版本横幅」机械拆分出 `frontend/`；`scripts/build-demo.js` 反向合并回单文件（除一行 hashchange 监听注册随 handler 归位外**逐字节一致**）。`scripts/test-frontend-modules.js` 用 jsdom 真实加载模块版验证独立启动（28 项）。
@@ -602,17 +602,18 @@ futuremirror/
 │   ├── requirements.txt            # 后端依赖清单（版本固定）
 │   └── .env.example                # 复制为 .env 填 Key；.env 永不进仓库
 ├── frontend/                       # 模块版前端（由单文件版拆分，行为逐字节等价）
-│   ├── index.html                  # 骨架 + 5 张 link + 45 个 script（按依赖序）
+│   ├── index.html                  # 骨架 + 5 张 link + 47 个 script（按依赖序）
 │   ├── css/                        # tokens / theme / pages / landing / tech-layer 五层
 │   ├── js/
 │   │   ├── core/                   # store / auth / theme / router / api / boot / reveal …
 │   │   ├── data/                   # config / kb（含 BM25 + 端侧向量检索层与缓存）
-│   │   ├── features/               # match / interview / report / quiz / jobs / assistant …
+│   │   ├── features/               # match / interview / report / quiz / jobs / assistant / starfield …
+│   │   ├── vendor/                 # starflow.iife.js（第三方星群引擎，MIT）+ 许可证原文
 │   │   └── dev/                    # runtime（MCP 三件套）/ devmode
 │   ├── eslint-globals.json         # 共享全局符号表（生成后入库，保证 lint 可复现）
 │   └── build-manifest.json         # 拆分清单（build-demo.js 依据）
 ├── public/
-│   ├── futuremirror-demo.html      # 单文件演示版（build-demo.js 产物，1.1MB 自包含）
+│   ├── futuremirror-demo.html      # 单文件演示版（build-demo.js 产物，1.8MB 自包含）
 │   ├── changelog.html              # 更新日志页（build-changelog.js 产物）
 │   └── models/                     # 端侧模型权重（fetch-model.js 下载，已 gitignore）
 ├── changelog/                      # 更新日志源（content.js + changelog.css）
@@ -645,7 +646,7 @@ cd backend && pytest -q                 # 冒烟 + 鉴权 + 评分引擎 + LLM �
 # 前端（Node 直跑，无需浏览器；jsdom 测试需先执行 npm install，jsdom 已在 devDependencies）
 
 # 一条命令跑完「规范 + 全部断言」的门禁（提交前必过）
-npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3136 项断言
+npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3138 项断言
 npm run validate:demo                   # 静态验证：JS 语法 / DOM id 引用 / onclick 处理器 / 标签配平
 npm run test:demo                       # 无头逻辑测试（217 项）
 node scripts/test-v15-jsdom.js          # 工作台互动（32 项）
@@ -675,7 +676,7 @@ node scripts/test-v53-jsdom.js          # 对话式匹配：答满态出口 / �
 node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / 标尺同源 / 刻度 / 窄屏报头（55 项）
 ```
 
-合计 **3136 项前端断言 + 89 项后端单测**，全部通过。
+合计 **3138 项前端断言 + 89 项后端单测**，全部通过。
 
 前端浏览器内还内置「开发者模式 → 工程自检」断言（快捷键 `Ctrl+Shift+J`，密码 `FM2026`）。
 
@@ -753,7 +754,7 @@ node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / �
 | README（问题/功能/安装/使用/示例） | ✅  | 本文件                                                                                                                                                                               |
 | `.env.example`（无真实密钥）  | ✅  | `backend/.env.example` + 根目录                                                                                                                                                      |
 | Git 真实提交历史             | ✅  | 分阶段提交，非一次性推送                                                                                                                                                                      |
-| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 89 项 + 前端 3136 项断言                                                                                                                                                        |
+| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 89 项 + 前端 3138 项断言                                                                                                                                                        |
 | 单文件静态演示页               | ✅  | `public/futuremirror-demo.html`                                                                                                                                                   |
 | 演示视频 1080p MP4  | ✅  | <https://www.bilibili.com/video/BV1tZ4i6WEZL/> （6 分 36 秒 / 1920×1080；直链备份 <https://futuremirror-demo.app.workbuddy.host/media/demo.mp4?sharecode=ZU6FKJDEK7> ，64.7MB 可下载；原始录制为 2562×1440 HEVC，已转码保证浏览器直放）                                                                                                    |
 | 技术文档（HTML 在线版）         | ✅  | <https://penguin-zhou.github.io/FutureMirror/docs/technical-doc.html> （国内镜像：<https://futuremirror-demo.app.workbuddy.host/docs/technical-doc.html?sharecode=ZU6FKJDEK7；仓库内> `docs/technical-doc.html`） |
@@ -808,7 +809,10 @@ Copyright (c) 2026 FutureMirror Team (面镜 FutureMirror 团队)
 | --------------------------------------- | ---------- | ------------------- |
 | `@xenova/transformers`（Transformers.js） | Apache-2.0 | 浏览器内向量推理运行时         |
 | `Xenova/all-MiniLM-L6-v2`               | Apache-2.0 | 端侧句向量模型（仅集成调用，未再训练） |
+| starflow（含 three.js 0.180）              | MIT        | 落地页星流：首屏螺旋星系与滚动聚形，仅视觉层，不参与评分与业务流程 |
 | FastAPI / SQLAlchemy / PyJWT / httpx    | MIT / BSD  | 后端服务、ORM、鉴权与流式转发    |
+
+> 关于 starflow：源码在本地重新打包（`frontend/js/vendor/starflow.iife.js`），对其做了三处改造——增加纸面墨点模式（浅底不做加性混合）、静水区（正文矩形内星点衰减）、形状星带宽度可调；许可证原文随包放在 `frontend/js/vendor/starflow-LICENSE.txt`。核心链路（评分 / 检索 / 对话 / 报告）仍为零依赖，断网可跑。
 
 > 演示知识库（`frontend/js/data/kb.js`）与题库均为**人工合成示例数据**，随项目一同提供仅用于功能演示，不代表任何真实企业面试内容。
 
@@ -975,6 +979,27 @@ Copyright (c) 2026 FutureMirror Team (面镜 FutureMirror 团队)
 - **身份不能按地址认**：修完存储才看清真正的问题——同一台机器连发 5 个请求，来源地址分别是 43.143 / 82.156 / 82.157 / 49.233 四个网段，`X-Real-IP` 同样在变（代理池）。按地址计额的结果就是线上 10 个并发被记成 **10 个 key**、额度一次没扣住。改为前端生成 `X-Anon-Id`（localStorage 随机串）随请求带上，服务端按它计额；标识缺失或不合法一律归到同一个共享主体，宁可共用一份额度，也不要因为认不出人而人人一份
 - **诊断字段**：`/api/health` 增加 `instance`（进程随机标识，用来数清起了几个实例）、`rate_store`（记账落点 / 主体数 / 兜底次数）、`proxy`（身份头形状）。这三个字段是这次排查能收敛的原因——`keys: 10` 一眼看出主体没有聚合，否则只能猜
 - **指标**：前端断言 **2953** 不变｜后端 pytest 83 → **89**（新增 6 项：跨实例共账 / 窗口过期 / 日上限 / 库挂兜底 / reset 清账 / 实例类型）
+
+### 1.0.0 · 增量 v86：落地页星流——把首屏交给一片会随滚动叙事的星空（2026.11.29）
+
+> 封面 ♾ 从「自研 32k 粒子着色器」换成开源粒子引擎 **starflow**（MIT）支撑的整页星流：
+> 首屏一团螺旋星系压在标题之下，往下滚散成两侧星轨给正文让路，滚到结尾再聚成 ∞ 落进 CTA 上方的空档。
+> 参考并改造开源项目 Win-Hao/starflow，在其源码上打补丁后本地重新打包。
+
+- **为什么换引擎**：自研版只有一个首屏 canvas；starflow 自带滚动叙事（星系翻转 / 散开 / 聚形）、
+  形状采样（星点沿笔画排字）与后处理管线，正好覆盖「封面 ♾」与「整页星空」两件事，且原版内置 ∞ 预设
+- **在它源码上做的改造**（`_sf/repo/src/astra/` 打补丁 → `vite build` → 产物进 `frontend/js/vendor/`）：
+  纸面墨点模式（浅色主题下加性混合等于不画，改常规合成并压成墨核）、静水区（正文矩形内星点衰减到一成，字永远比星重）、
+  形状星带宽度可调（`shapeScatter`，聚形不调成细带就是一团雾）、透明底（清屏色可交给页面，不强制黑底）
+- **控制层 `starfield.js` 只做量尺**：量 DOM 几何、算滚动进度、喂给引擎；引擎崩了退成同分布的 2D 点阵静帧，
+  `prefers-reduced-motion` 定格一帧，窄屏（≤720px）不渲染——三层降级全部可验证
+- **依赖口径 honesty**：这是全项目唯一引入的第三方运行时依赖，仅落在视觉层；评分 / 检索 / 对话 / 报告核心链路
+  仍为零依赖、断网可跑。许可证原文随包附在 `frontend/js/vendor/starflow-LICENSE.txt`，README 许可证表已加行
+- **版面配合**：`#view-landing` 改透明底让画布透出；正文各版块抬到 z-index 1；导航抬到 60 盖住画布上缘；
+  `#landing-end` 顶部加 `clamp(128px, 18vh, 196px)` 空档专供聚形落点（CTA 面板是实底色，形状压下去就白做了）
+- **删掉旧实现**：v85 的自研银河（约 600 行 `initGalaxy` + 样式块）整体移除，test-v85 套件退役，
+  由 **test-v86-starfield（58 项）** 接管：引擎在场、降级链路、静水区矩形、聚形落点、层级与打印隐藏全部有断言
+- **指标**：前端断言 3136 → **3138**｜jsdom 套件 55 套不变｜演示页体积约 1.1MB → **1.8MB**（含 three.js，均为本地内联，仍零外部请求）
 
 ### 1.0.0 · 增量 v72：短板提示的「定向补强」一点就白屏（2026.11.05）
 

@@ -1725,14 +1725,19 @@ body:has(#view-landing.active) {
 }
 
 /* ------------------------------------------------------------
- * ⑨ 封面银河（v85）：♾ 的粒子轨道
+ * ⑨ 封面星流：一整片星空接管落地页
  * ------------------------------------------------------------
- * 画布铺满首屏容器，压在地平线网格之上、正文之下。
- * 只做视觉：pointer-events: none，不参与点击与阅读顺序；
- * 交互事件挂在父容器上（鼠标斥力 / 点击脉冲），不靠画布自己接。
+ * 画布固定铺满视口、压在正文之下；正文所在的矩形由 JS 喂给引擎
+ * 当「静水区」，盒内星点衰减到一成 —— 全页叙事里字永远比星重。
+ * 底色由画布自己给（引擎清屏色），所以 #view-landing 要透明，
+ * 否则纸色那层会把画布盖死。
  * ------------------------------------------------------------ */
-#view-landing .lp-galaxy {
-  position: absolute;
+#view-landing {
+  background: transparent;
+}
+
+#view-landing .lp-starfield {
+  position: fixed;
   inset: 0;
   z-index: 0;
   display: block;
@@ -1741,21 +1746,46 @@ body:has(#view-landing.active) {
   pointer-events: none;
 }
 
-/* 画布是定位元素（z-index: 0），静态排版的正文会被它盖住，
- * 必须把首屏的几块正文抬到同一层再按序绘制 */
-#view-landing .lp-first > .hero-title,
-#view-landing .lp-first > .hero-sub,
-#view-landing .lp-first > .hero-cta,
-#view-landing .lp-first > .hero-kbd-hint {
+/* 画布是定位元素，静态排版的正文会落到它下面，逐块抬到同一层 */
+#view-landing > .landing-hero,
+#view-landing > .lp-transcript,
+#view-landing > .bp-rail,
+#view-landing > .bp-ticker,
+#view-landing > .landing-section,
+#view-landing > .fv-section,
+#view-landing > .wrap,
+#view-landing > .lp-devfoot,
+#view-landing > .site-foot {
   position: relative;
   z-index: 1;
 }
 
-/* 亮色：细点 + 半像素模糊 = 一层墨晕，而不是一片噪点。
- * 暗色不做模糊——粒子要靠锐利的小点才有「星」的感觉。 */
-:root:not([data-theme="dark"]) #view-landing .lp-galaxy {
-  /* 亮色不做模糊：这里是「绘图仪点线」，糊了就变噪点 */
+/* 导航条是实底：星流从它后面穿过本来也看不见，别留一条半透明的缝 */
+#view-landing .landing-nav {
+  z-index: 60;
+}
+
+/* 收尾版块上方留一段空档：星群在这条带里聚成 ∞，再落进 CTA 面板。
+ * 面板是实底色，形状压在它下面就白做了 */
+#view-landing #landing-end {
+  padding-top: clamp(128px, 18vh, 196px);
+}
+
+@media (max-width: 720px) {
+  #view-landing #landing-end {
+    padding-top: 96px;
+  }
+}
+
+/* 亮色不做模糊：纸上是绘图仪的墨针点，糊了就变噪点 */
+:root:not([data-theme="dark"]) #view-landing .lp-starfield {
   filter: none;
+}
+
+@media print {
+  #view-landing .lp-starfield {
+    display: none;
+  }
 }
 
 /* 暗色下调亮副标题：银河的亮粒子会从字后面穿过，正文得比粒子硬 */

@@ -111,6 +111,7 @@
   "SPEAKERS": "writable",
   "SPEAKER_META": "writable",
   "SYS_PROMPTS": "writable",
+  "Starflow": "writable",
   "TECH_QUESTIONS": "writable",
   "UID_KEY": "writable",
   "USERS_KEY": "writable",

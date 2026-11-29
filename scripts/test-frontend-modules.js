@@ -91,15 +91,35 @@ server.listen(0, "127.0.0.1", async () => {
   });
   const w = dom.window;
 
-  /* 等加载期初始化（init / bootstrapV10）跑完 */
-  setTimeout(() => runChecks(w, jsErrors), 1000);
+  /* 等加载期初始化（init / bootstrapV10）跑完。
+   * 固定 1 秒在 55 套连跑时会不够（v86 起启动多了 starflow 引擎的解析）。
+   * 注意侧栏版本号是静态标记，DOM 解析完就有，不能当信号；
+   * 信号用 window.__bpPerf —— 它由加载序列最后一个脚本 perf.js 挂上，
+   * 出现即代表全部外部脚本执行完毕；再让 init 缓 300ms。最多等 9 秒，
+   * 等不到也照常检查，让失败项自己说话 */
+  const deadline = Date.now() + 9000;
+  (function whenBooted() {
+    const scriptsDone = !!w.__bpPerf;
+    if (scriptsDone || Date.now() > deadline) {
+      setTimeout(() => runChecks(w, jsErrors), scriptsDone ? 300 : 0);
+    } else {
+      setTimeout(whenBooted, 120);
+    }
+  })();
 });
 
 function runChecks(w, jsErrors) {
   console.log("\n-- A. 脚本加载与全局符号（27 模块全部就位） --");
   ok(jsErrors.length === 0, "全部外部脚本执行无未捕获错误" + (jsErrors.length ? "：" + jsErrors[0].slice(0, 200) : ""));
-  /* const/let 全局是 Lexical 绑定，不挂 window——用 eval 探活 */
-  const g = (expr) => w.eval(expr);
+  /* const/let 全局是 Lexical 绑定，不挂 window——用 eval 探活；
+   * 符号未定义时 eval 会抛 ReferenceError，吞掉按「未就位」处理，别让进程崩在断言前 */
+  const g = (expr) => {
+    try {
+      return w.eval(expr) === true;
+    } catch (e) {
+      return false;
+    }
+  };
   ok(g("typeof applyRoute === 'function'"), "router 模块已加载（applyRoute）");
   ok(g("typeof store === 'object' && typeof store.get === 'function'"), "store 模块已加载");
   ok(g("typeof saveProfile === 'function'"), "auth 模块已加载（saveProfile）");

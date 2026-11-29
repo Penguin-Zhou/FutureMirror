@@ -213,6 +213,22 @@
       "note": "v26 命令面板"
     },
     {
+      "file": "js/vendor/starflow.iife.js",
+      "lines": [
+        0,
+        0
+      ],
+      "note": "v86 封面星流引擎（starflow 0.2.4 · MIT · 已按本项目的主题/静水区改造）"
+    },
+    {
+      "file": "js/features/starfield.js",
+      "lines": [
+        0,
+        0
+      ],
+      "note": "v86 星流控制层：量 DOM、算滚动进度"
+    },
+    {
       "file": "js/features/appfx.js",
       "lines": [
         19223,
@@ -428,6 +444,8 @@
     "js/features/landingfx.js",
     "js/features/voices.js",
     "js/core/command.js",
+    "js/vendor/starflow.iife.js",
+    "js/features/starfield.js",
     "js/features/appfx.js",
     "js/core/roll.js",
     "js/features/resume.js",

@@ -79,7 +79,18 @@ const browserGlobals = {
 };
 
 module.exports = [
-  { ignores: ["node_modules/**", "public/**", "backend/static/**", "dist/**", ".mirror-site/**"] },
+  {
+    ignores: [
+      "node_modules/**",
+      "public/**",
+      "backend/static/**",
+      "dist/**",
+      ".mirror-site/**",
+      /* 第三方引擎打包产物（starflow · MIT）：压缩前的 bundle，
+       * 不按本仓库的风格规则校验，署名与许可证见同目录 LICENSE */
+      "frontend/js/vendor/**",
+    ],
+  },
 
   js.configs.recommended,
 
