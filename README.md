@@ -648,7 +648,7 @@ cd backend && pytest -q                 # 冒烟 + 鉴权 + 评分引擎 + LLM �
 # 前端（Node 直跑，无需浏览器；jsdom 测试需先执行 npm install，jsdom 已在 devDependencies）
 
 # 一条命令跑完「规范 + 全部断言」的门禁（提交前必过）
-npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3250 项断言
+npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3294 项断言
 npm run validate:demo                   # 静态验证：JS 语法 / DOM id 引用 / onclick 处理器 / 标签配平
 npm run test:demo                       # 无头逻辑测试（217 项）
 node scripts/test-v15-jsdom.js          # 工作台互动（32 项）
@@ -678,7 +678,7 @@ node scripts/test-v53-jsdom.js          # 对话式匹配：答满态出口 / �
 node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / 标尺同源 / 刻度 / 窄屏报头（55 项）
 ```
 
-合计 **3250 项前端断言 + 97 项后端单测**，全部通过。
+合计 **3294 项前端断言 + 97 项后端单测**，全部通过。
 
 前端浏览器内还内置「开发者模式 → 工程自检」断言（快捷键 `Ctrl+Shift+J`，密码 `FM2026`）。
 
@@ -756,7 +756,7 @@ node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / �
 | README（问题/功能/安装/使用/示例） | ✅  | 本文件                                                                                                                                                                               |
 | `.env.example`（无真实密钥）  | ✅  | `backend/.env.example` + 根目录                                                                                                                                                      |
 | Git 真实提交历史             | ✅  | 分阶段提交，非一次性推送                                                                                                                                                                      |
-| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 97 项 + 前端 3250 项断言                                                                                                                                                        |
+| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 97 项 + 前端 3294 项断言                                                                                                                                                        |
 | 单文件静态演示页               | ✅  | `public/futuremirror-demo.html`                                                                                                                                                   |
 | 演示视频 1080p MP4  | ✅  | <https://www.bilibili.com/video/BV1tZ4i6WEZL/> （6 分 36 秒 / 1920×1080；直链备份 <https://futuremirror-demo.app.workbuddy.host/media/demo.mp4?sharecode=ZU6FKJDEK7> ，64.7MB 可下载；原始录制为 2562×1440 HEVC，已转码保证浏览器直放）                                                                                                    |
 | 技术文档（HTML 在线版）         | ✅  | <https://penguin-zhou.github.io/FutureMirror/docs/technical-doc.html> （国内镜像：<https://futuremirror-demo.app.workbuddy.host/docs/technical-doc.html?sharecode=ZU6FKJDEK7；仓库内> `docs/technical-doc.html`） |
@@ -981,6 +981,33 @@ Copyright (c) 2026 FutureMirror Team (面镜 FutureMirror 团队)
 - **身份不能按地址认**：修完存储才看清真正的问题——同一台机器连发 5 个请求，来源地址分别是 43.143 / 82.156 / 82.157 / 49.233 四个网段，`X-Real-IP` 同样在变（代理池）。按地址计额的结果就是线上 10 个并发被记成 **10 个 key**、额度一次没扣住。改为前端生成 `X-Anon-Id`（localStorage 随机串）随请求带上，服务端按它计额；标识缺失或不合法一律归到同一个共享主体，宁可共用一份额度，也不要因为认不出人而人人一份
 - **诊断字段**：`/api/health` 增加 `instance`（进程随机标识，用来数清起了几个实例）、`rate_store`（记账落点 / 主体数 / 兜底次数）、`proxy`（身份头形状）。这三个字段是这次排查能收敛的原因——`keys: 10` 一眼看出主体没有聚合，否则只能猜
 - **指标**：前端断言 **2953** 不变｜后端 pytest 83 → **89**（新增 6 项：跨实例共账 / 窗口过期 / 日上限 / 库挂兜底 / reset 清账 / 实例类型）
+
+### 1.0.0 · 增量 v89：国赛冲刺「9 分装修」——RAG 实证 / Agent 决策日志 / 长程记忆 / 语速轨迹 / 专家基线框架（2026.11.30）
+
+- **RAG 从架构到实证**：50 题评测集随仓库公开（`docs/rag-eval.json`），三档配置实测——
+  BM25 单路 Recall@1 94.0% → 混合（hash 向量）**96.0%** → 混合（MiniLM 语义）**96.0%**，
+  Recall@3 全部 100%，MRR 0.970 → 0.980；语义路把 3 道改述型问题全部拉回首位。
+  复跑：`node scripts/rag-eval.js`（结果落盘 `docs/rag-eval-result.json`）
+- **Agent 决策日志（Observe-Thought-Action）**：面试页时间线的每一步派发同时写入结构化
+  决策记录（感知 notes / 判断依据 / 动作与置信度），报告页开发者模式新增「Agent 决策日志」
+  板块逐条展示——回答模糊时的追问策略调整不再是黑箱
+- **长程记忆（跨场次）**：评分报告五维分数随历史曲线落盘；下次开面时规划 Agent 定位
+  近 3 场均分最低且 <75 的维度作为本场焦点——指挥台开场声明加压依据、系统提示词注入
+  倾斜指令、决策日志每条 Thought 附依据；报告页输出闭环反馈（「抗压表现 62 → 70」）。
+  无历史或全部 ≥75 时不注入，不伪造成长
+- **语速轨迹（多模态量化）**：语音转写时间戳新增前后半场语速对比——「语速轨迹 185 → 70
+  字/分（后半场 −62%）：追问深入后明显降速，压力面表现存疑」类结论进报告表达节奏卡
+- **人类专家基线框架**：打分模板 + 一致性计算工具随仓库公开
+  （`docs/baseline-template.json` + `scripts/baseline-eval.js`，Pearson r / 二次加权 Kappa /
+  ±5·±10 分一致率 / 逐维偏差）；真实评审数据回填前，文档只写「框架就位」，不预填目标数字
+- **性能实测**：headless Edge CDP 实测离线单文件（`scripts/perf-measure.js` 可复跑）——
+  冷启动 FCP 644ms / Load 1.3s，热加载 FCP 68ms / Load 0.46s，仅 3 个请求
+- **部署稳定性**：新增 GitHub Actions 定时探活（每 10 分钟镜像首页 + /api/health 双探，
+  失败自动开 issue）；WorkBuddy 侧每小时循环探活自动化（白天时段）
+- **公益承诺**：对欠发达地区高校核心训练功能永久免费（离线包可自由分发 / 教育网放宽额度 /
+  就业中心批量演示账号）
+- **指标**：前端断言 3250 → **3294**（新增 test-v89 共 44 项）｜jsdom 套件 57 → **58 套**｜
+  pytest 97 不变｜演示页 1.86MB
 
 ### 1.0.0 · 增量 v88：题库小测合并升级为「知识库」——知识手册 + 编程实练 + AI 逐步检测（2026.11.29）
 

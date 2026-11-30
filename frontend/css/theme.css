@@ -1720,6 +1720,15 @@
 .rhythm-card .status-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .rhythm-notes { margin: 10px 0 6px; padding-left: 16px; font-size: 12.5px; line-height: 1.85; color: var(--muted); }
 
+/* v89：语速轨迹（前半场 vs 后半场）——双条形对比，全直角零投影 */
+.rhythm-trend { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); background: var(--chip-bg); font-size: 12px; }
+.rhythm-trend .rt-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+.rhythm-trend .rt-track { flex: 1; height: 8px; background: transparent; border: 1px solid var(--line); position: relative; overflow: hidden; min-width: 36px; }
+.rhythm-trend .rt-track i { display: block; height: 100%; background: var(--brand); }
+.rhythm-trend .rt-val { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+.rhythm-trend .rt-arrow { color: var(--muted); white-space: nowrap; }
+@media (max-width: 720px) { .rhythm-trend { flex-wrap: wrap; } .rhythm-trend .rt-track { min-width: 60px; } }
+
 /* ---- 报告逐块流式入场 ---- */
 .rv-block { animation: rvIn .34s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes rvIn {

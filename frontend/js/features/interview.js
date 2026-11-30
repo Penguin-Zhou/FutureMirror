@@ -342,7 +342,9 @@ function buildMessages(text) {
    * 无测评结果 / 参数不显著时 personaPromptSuffix 返回空串，面试官走通用策略。 */
   const base = SYS_PROMPTS[session.mode] || SYS_PROMPTS.general;
   const suffix = typeof personaPromptSuffix === "function" ? personaPromptSuffix(activePersona()) : "";
-  const msgs = [{ role: "system", content: base + suffix }];
+  /* v89：长程记忆——历史薄弱维度注入系统提示，追问适度向该维度倾斜 */
+  const focus = session.focusDim ? ` 候选人历史数据显示其在「${session.focusDim.name}」维度偏弱（近几场均分 ${session.focusDim.avg}），追问时适度向该维度倾斜：优先要求补充量化结果、追问边界条件与失败复盘。` : "";
+  const msgs = [{ role: "system", content: base + suffix + focus }];
   for (const t of session.turns) {
     msgs.push({ role: "assistant", content: t.question });
     msgs.push({ role: "user", content: t.answer });
@@ -351,6 +353,21 @@ function buildMessages(text) {
   return msgs;
 }
 
+/* ---- v89 长程记忆：从历史报告定位薄弱维度（近 3 场均值最低且 <75 才视为偏弱） ---- */
+const LONG_DIMS = [["depth", "内容深度"], ["logic", "结构逻辑"], ["expression", "语言表达"], ["fit", "岗位匹配"], ["stress", "抗压表现"]];
+function weakDimFromHistory() {
+  let hist;
+  try { hist = (store.get("fm_history", []) || []).filter((h) => h && h.dims); } catch (e) { hist = []; }
+  if (!hist.length) return null;
+  let worst = null;
+  for (const [key, name] of LONG_DIMS) {
+    const vals = hist.slice(-3).map((h) => h.dims[key]).filter((v) => typeof v === "number");
+    if (!vals.length) continue;
+    const avg = Math.round(vals.reduce((s, x) => s + x, 0) / vals.length);
+    if (!worst || avg < worst.avg) worst = { key, name, avg };
+  }
+  return worst && worst.avg < 75 ? worst : null;
+}
 /* ---- 模式切换 ---- */
 function setMode(m) {
   session.mode = m;
@@ -374,7 +391,8 @@ function planReason(speaker, keyword, notes, mode) {
     tech: `检测到技术关键词「${k}」${notes.includes("量化") ? "且缺少量化数据" : ""} → 派技术面试官深挖原理与取舍`,
     pressure: `回答结构完整但${notes.includes("偏长") ? "篇幅偏长" : "细节待验证"}，压力测试性价比高 → 派压力面试官做边界追问`,
   };
-  return reasons[speaker.id] || `由 ${speaker.name} 按当前模式（${mode}）追问深度`;
+  return (reasons[speaker.id] || `由 ${speaker.name} 按当前模式（${mode}）追问深度`)
+    + (session.focusDim ? `；长程记忆：本场向「${session.focusDim.name}」倾斜加压` : "");
 }
 
 function observerNote(answer) {
@@ -397,6 +415,28 @@ function addTimeline(agent, text, kind) {
   tl.scrollTop = tl.scrollHeight;
 }
 
+/* ============================================================
+ * v89 · Agent 决策日志（Observe–Thought–Action）
+ *   把面试引擎的每个自主决策点拆成「观察 → 思考 → 行动」三段结构化
+ *   落盘：时间线（timeline）给人看，决策日志给开发者模式核对——
+ *   两者同源同刻记录，不是两套话术。仅在当前标签页内存保留，不上传。
+ *   开发者模式「Agent 决策日志」板块（eval-decisions）读取渲染。
+ * ============================================================ */
+function logAgentDecision(entry) {
+  try {
+    if (!Array.isArray(session.decisions)) session.decisions = [];
+    session.decisions.push({
+      turn: turn, ts: Date.now(),
+      stage: entry.stage || "",
+      observe: entry.observe || "",
+      thought: entry.thought || "",
+      action: entry.action || "",
+      confidence: entry.confidence || null,
+    });
+    if (session.decisions.length > 60) session.decisions.splice(0, session.decisions.length - 60);
+  } catch (e) { /* 记录失败不影响面试主流程 */ }
+}
+
 /* ---- v43：人格参数在面试中的可感知痕迹 ----
  * 参数不是藏在提示词里的形容词：它必须在这三处留痕，否则「因人施面」不可验证。
  *   ① 出题时：时间线说明「这一问为什么这么问」
@@ -409,6 +449,13 @@ function notePersonaBias() {
     `🧬 人格参数「${lastPersonaBias.paramLabel}」→ ${lastPersonaBias.effect}（偏 ${lastPersonaBias.polar} ${lastPersonaBias.pct}%）`,
     false
   );
+  /* v89：人格参数决策落盘 */
+  logAgentDecision({
+    stage: "人格参数",
+    observe: `本轮提问命中人格参数偏置（${lastPersonaBias.paramLabel} 偏 ${lastPersonaBias.polar} ${lastPersonaBias.pct}%）`,
+    thought: `参数只影响提问方式、不参与评分——如实留痕，供报告页与开发者模式核对`,
+    action: `系统提示词追加人格参数后缀后出题`,
+  });
   lastPersonaBias = null;
 }
 
@@ -552,12 +599,27 @@ function sendMsgMock(text, speaker, keyword, notes, anchors) {
   setTimeout(() => {
     addTimeline("提问规划", `📋 决策：${planReason(speaker, keyword, notes, mode)}（置信度 ${Math.min(95, 60 + turn * 6)}%）`, false);
   }, 320);
+  /* v89：派发决策落盘（Mock 通道与真实通道同款结构） */
+  logAgentDecision({
+    stage: "派发规划",
+    observe: notes,
+    thought: planReason(speaker, keyword, notes, mode),
+    action: `派发 ${speaker.name} 对「${keyword.slice(0, 14)}」做追问`,
+    confidence: Math.min(95, 60 + turn * 6),
+  });
 
   setTimeout(() => {
     if (gen !== roundGen) return;   // v50：本轮已作废
     if (mode === "tech" || (mode === "general" && turn % 2 === 0)) {
       const tool = KB_QUERY_TOOL[turn % KB_QUERY_TOOL.length];
       addTimeline(speaker.name, "准备调用工具…", false);
+      /* v89：自主调用工具的决策落盘——观察（缺追问素材）→ 思考（检索补证）→ 行动（search_kb） */
+      logAgentDecision({
+        stage: "工具调用",
+        observe: `本轮为${MODE_SHORT[mode] || mode}深挖方向，需补充「${keyword.slice(0, 14)}」的追问素材`,
+        thought: `泛化追问证据弱，先检索知识库（${tool}）再生成追问，追问可落到具体条目`,
+        action: `search_kb("${keyword} ${tool}")`,
+      });
       setTimeout(() => {
         if (gen !== roundGen) return;
         addTimeline(speaker.name, `⏳ search_kb("${keyword} ${tool}") 调用中…`, "tool");
@@ -705,7 +767,22 @@ async function sendMsgReal(text, speaker, keyword, notes, anchors) {
 
   addTimeline("提问规划", `🧠 分析回答要点「${keyword.slice(0, 14)}」…`, false);
   setTimeout(() => addTimeline("提问规划", `📋 决策：${planReason(speaker, keyword, notes, session.mode)}（置信度 ${Math.min(95, 60 + turn * 6)}%）`, false), 320);
+  /* v89：派发决策落盘（真实通道） */
+  logAgentDecision({
+    stage: "派发规划",
+    observe: notes,
+    thought: planReason(speaker, keyword, notes, session.mode),
+    action: `派发 ${speaker.name} 对「${keyword.slice(0, 14)}」做追问`,
+    confidence: Math.min(95, 60 + turn * 6),
+  });
   addTimeline("模型调用", `🌐 ${llmLabel()} · stream=true`, "tool");
+  /* v89：模型通道决策落盘 */
+  logAgentDecision({
+    stage: "模型调用",
+    observe: `追问文本已就绪（${speaker.name} · ${MODE_SHORT[session.mode] || session.mode}）`,
+    thought: `沿用当前通道流式生成，首字延迟低于非流式，且可边生成边渲染`,
+    action: `${llmLabel()} · stream=true`,
+  });
 
   showTyping("模型生成中");     // v24：首字到达前的等待反馈
   const bubble = document.createElement("div");
@@ -735,7 +812,9 @@ async function sendMsgReal(text, speaker, keyword, notes, anchors) {
     await streamChat(buildMessages(text), piece => {
       if (!streamStarted) { streamStarted = true; hideTyping(); }
       full += piece;
-      bubble.textContent = full;
+      /* v89：流式期间在气泡尾部挂朱红光标（textContent 换成 escHtml+caret 重绘），
+       * 结束后由下方一次性还原为纯文本，光标随之消失。 */
+      bubble.innerHTML = escHtml(full) + '<span class="ai-caret" aria-hidden="true"></span>';
       chatAutoScroll();
     }, ctrl.signal);
     /* v50：回复回来时这一轮可能已经被「重新面试」作废——直接丢弃，不写时间线、不写会话 */
@@ -746,9 +825,19 @@ async function sendMsgReal(text, speaker, keyword, notes, anchors) {
       return;
     }
     addTimeline("模型调用", `✅ 流式输出完成（${full.length} 字）`, "tool");
+    bubble.textContent = full;   /* v89：流结束，撤掉打字光标再挂锚点标签 */
     // v40：模型流式输出结束后，把「锚定你哪句话」回挂到追问气泡
     refHits = annotateAnchorRef(bubble, full, anchors, turn - 1);
-    if (refHits.length) addTimeline(speaker.name, `⚓ 追问锚定原话「${refHits[0]}」→ 模型复述并深挖该片段`, "note");
+    if (refHits.length) {
+      addTimeline(speaker.name, `⚓ 追问锚定原话「${refHits[0]}」→ 模型复述并深挖该片段`, "note");
+      /* v89：追问策略调整决策落盘——模糊回答时自主收紧到具体原话片段 */
+      logAgentDecision({
+        stage: "追问策略",
+        observe: `回答复述了上一轮原话「${refHits[0]}」`,
+        thought: `锚定原话片段深挖比泛化追问更可核查，且能给观察员留下确定性证据`,
+        action: `追问锚定到原话片段（第 ${turn - 1} 轮回答）`,
+      });
+    }
     /* v43：真实通道下出题由模型决定，这里如实说明「参数已进提示词」，
      * 而不是假装我们知道模型一定照做。 */
     if (typeof personaPromptSuffix === "function" && personaPromptSuffix(activePersona())) {
@@ -837,6 +926,11 @@ function restartInterview() {
   deepDive = { topic: null, left: 0 };
   $("chat-body").innerHTML = '<div class="msg msg-system">面试开始：选择模式并发送第一条消息，AI 面试官团队将依次提问</div>';
   $("timeline").innerHTML = '<div class="tl-item" style="color:var(--faint)">面试开始后，这里实时展示提问规划、资料检索与证据记录。</div>';
+  /* v89：长程记忆——开面时读历史定位薄弱维度，本轮追问自动加压 */
+  session.focusDim = weakDimFromHistory();
+  if (session.focusDim) {
+    setTimeout(() => addTimeline("提问规划", `🧠 长程记忆：近几场「${session.focusDim.name}」均分 ${session.focusDim.avg}（全场最低）→ 本场已加大该方向追问力度`, "note"), 400);
+  }
   setCurrentSpeaker("提问规划");
   // 重置实时能力追踪器与进度条
   $("live-radar").innerHTML = "";

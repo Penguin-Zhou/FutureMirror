@@ -97,7 +97,7 @@ async function sendAiAssistant() {
 
   /* 1.5) v36 报告追问：已载入报告上下文时，基于真实报告数据作答（不编造分数） */
   if (aiReportCtx) {
-    const bubble = appendAiMsg("ai", "思考中…", true);
+    const bubble = appendAiMsg("ai", aiThinkingHTML(), true);
     if (bubble) bubble.classList.add("typing");
     if (llm || fmApi.backendReady()) {
       const ctrl = new AbortController();
@@ -109,11 +109,11 @@ async function sendAiAssistant() {
           { role: "user", content: `问题：${q}\n\n${aiReportCtx}` },
         ], (piece) => {
           full += piece;
-          if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full; }
+          if (bubble) aiStreamPaint(bubble, full);
           const b2 = $("ai-assistant-messages");
           if (b2) b2.scrollTop = b2.scrollHeight;
         }, ctrl.signal);
-        if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full || "（模型未返回内容）"; }
+        if (bubble) aiStreamDone(bubble, full);
       } catch (e) {
         if (bubble) {
           bubble.classList.remove("typing");
@@ -133,7 +133,7 @@ async function sendAiAssistant() {
    *    直连 Key 与本地检索退为第二、第三级，语义与面试通道一致。 */
   const history = aiRecentHistory();
   if (typeof fmApi !== "undefined" && fmApi.assistantReady()) {
-    const bubble = appendAiMsg("ai", "思考中…", true);
+    const bubble = appendAiMsg("ai", aiThinkingHTML(), true);
     if (bubble) bubble.classList.add("typing");
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 60000);
@@ -142,7 +142,7 @@ async function sendAiAssistant() {
     try {
       await fmApi.assistantChat(q, history, (piece) => {
         full += piece;
-        if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full; }
+        if (bubble) aiStreamPaint(bubble, full);
         const box = $("ai-assistant-messages");
         if (box) box.scrollTop = box.scrollHeight;
       }, (meta) => {
@@ -150,7 +150,7 @@ async function sendAiAssistant() {
          * 免得引用条先出现、回答后长，观感像两段错位的内容 */
         if (meta && Array.isArray(meta.citations)) cites = meta.citations;
       }, ctrl.signal);
-      if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full || "（模型未返回内容）"; }
+      if (bubble) aiStreamDone(bubble, full);
       aiCitationLine(cites);
       aiScrollToAnswer(bubble);
     } catch (e) {
@@ -168,7 +168,7 @@ async function sendAiAssistant() {
   const hits = typeof retrieve === "function" ? retrieve(q, 3) : [];
   if (typeof llm !== "undefined" && llm) {
     const ctx = hits.map((h, i) => `[${i + 1}] ${h.title}：${h.content}`).join("\n");
-    const bubble = appendAiMsg("ai", "思考中…", true);
+    const bubble = appendAiMsg("ai", aiThinkingHTML(), true);
     if (bubble) bubble.classList.add("typing");
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 60000);
@@ -179,11 +179,11 @@ async function sendAiAssistant() {
         { role: "user", content: `问题：${q}\n\n参考资料：\n${ctx || "（无检索结果）"}` },
       ], piece => {
         full += piece;
-        if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full; }
+        if (bubble) aiStreamPaint(bubble, full);
         const box = $("ai-assistant-messages");
         if (box) box.scrollTop = box.scrollHeight;
       }, ctrl.signal);
-      if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full || "（模型未返回内容）"; }
+      if (bubble) aiStreamDone(bubble, full);
       if (hits.length) {
         aiCitationLine(hits.map(h => ({ title: h.source || h.title })));
       }
@@ -283,6 +283,27 @@ function appendAiMsg(role, text, isHtml) {
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
   return div;
+}
+
+/* ============================================================
+ * v89 · 流式视觉打磨（助手通道）
+ *   思考态：静态「思考中…」→ 三点墨点呼吸（复用 v24 typing-dots）；
+ *   流式中：气泡尾部挂朱红光标，逐块重绘（escHtml 后拼 caret）；
+ *   结束时一次性替换为纯文本，光标消失；
+ *   全程跟随滚动到底。零投影 / 全直角 / 令牌体系不变。
+ * ============================================================ */
+function aiThinkingHTML() {
+  return '<span class="typing-dots" aria-label="思考中"><i></i><i></i><i></i></span>';
+}
+function aiStreamPaint(bubble, full) {
+  if (!bubble) return;
+  bubble.classList.remove("typing");
+  bubble.innerHTML = escHtml(full) + '<span class="ai-caret" aria-hidden="true"></span>';
+}
+function aiStreamDone(bubble, full) {
+  if (!bubble) return;
+  bubble.classList.remove("typing");
+  bubble.textContent = full || "（模型未返回内容）";
 }
 
 /* ============================================================

@@ -73,6 +73,8 @@ function enterEvaluator(target) {
   try { updateEvalMaterials(); } catch (e) {}
   // 初始化 MCP 控制台（如果尚未初始化）
   try { if (typeof initMcpConsole === "function") initMcpConsole(); } catch (e) {}
+  // 渲染 Agent 决策日志（v89）
+  try { if (typeof renderDecisionLog === "function") renderDecisionLog(); } catch (e) {}
   // 滚动到目标板块
   if (target) {
     setTimeout(() => {
@@ -290,6 +292,37 @@ function renderDevLog() {
       <span class="log-type ${l.type}">[${l.type.toUpperCase()}]</span>
       <span class="log-msg">${l.msg}</span>
     </div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- v89 · Agent 决策日志（Observe–Thought–Action） ----------
+ * 数据源：interview 模块的 session.decisions（与面试时间线同源同刻）。
+ * 渲染为「观察 / 思考 / 行动」三段卡片，开发者在「Agent 决策日志」板块
+ * 逐条核对引擎的自主决策：派发规划 / 工具调用 / 追问策略 / 人格参数。 */
+function renderDecisionLog() {
+  const box = $("decision-log");
+  if (!box) return;
+  let decisions = [];
+  try {
+    if (typeof session !== "undefined" && Array.isArray(session.decisions)) decisions = session.decisions;
+  } catch (e) {}
+  if (!decisions.length) {
+    box.innerHTML = '<div class="log-line"><span class="log-time">--:--:--</span><span class="log-msg">暂无决策记录（进入模拟面试对话后自动记录）</span></div>';
+    return;
+  }
+  const stageLabel = { 派发规划: "规划", 工具调用: "工具", 追问策略: "策略", 人格参数: "人格" };
+  box.innerHTML = decisions.map((d) => {
+    const t = new Date(d.ts).toLocaleTimeString("zh-CN");
+    const conf = d.confidence ? `<span class="log-type ok">置信 ${d.confidence}%</span>` : "";
+    return `
+    <div class="tl-item" style="margin-bottom:10px">
+      <span class="tl-agent">${escHtml(stageLabel[d.stage] || d.stage || "决策")} · 第 ${d.turn} 轮</span><br>
+      <b>👁 观察</b>　${escHtml(d.observe)}<br>
+      <b>💡 思考</b>　${escHtml(d.thought)}<br>
+      <b>⚙️ 行动</b>　${escHtml(d.action)} ${conf}
+      <span class="log-time" style="float:right">${t}</span>
+    </div>`;
+  }).join("");
   box.scrollTop = box.scrollHeight;
 }
 

@@ -2339,6 +2339,16 @@ curl "$BASE/api/interviews?sharecode=$SC" \
       </div>
     </section>
 
+    <!-- 11.5 Agent 决策日志 -->
+    <section class="eval-section" id="eval-decisions">
+      <h2 class="eval-section-title">🧠 Agent 决策日志（Observe–Thought–Action）</h2>
+      <p class="eval-section-sub">面试引擎每个自主决策点的「观察 → 思考 → 行动」结构化记录（与面试时间线同源同刻，不是两套话术）。回答模糊时 Agent 如何自主调整追问策略、调用检索工具、锚定原话，全部可在此逐条核对。仅在当前标签页内存保留（最多 60 条），不上传。</p>
+      <div class="diag-log" id="decision-log">
+        <div class="log-line"><span class="log-time">--:--:--</span><span class="log-msg">暂无决策记录（进入模拟面试对话后自动记录）</span></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="renderDecisionLog()">🔄 刷新决策日志</button></div>
+    </section>
+
     <!-- 11. 诊断日志 -->
     <section class="eval-section" id="eval-log">
       <h2 class="eval-section-title">📝 运行时诊断日志</h2>

@@ -504,6 +504,19 @@
 .ai-msg.ai { align-self: flex-start; background: var(--chip-bg); color: var(--ink); border-bottom-left-radius: 4px; }
 .ai-msg.user { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
 .ai-msg.typing { color: var(--faint); }
+/* v89 · 流式视觉打磨：入场浮现 + 打字光标（零投影 / 全直角 / 令牌不变） */
+.ai-msg { animation: aiMsgIn .16s ease-out both; }
+@keyframes aiMsgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.ai-caret {
+  display: inline-block; width: 2px; height: 1em;
+  background: var(--brand); vertical-align: -.15em; margin-left: 2px;
+  animation: aiCaret .85s steps(1, end) infinite;
+}
+@keyframes aiCaret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ai-msg { animation: none; }
+  .ai-caret { animation-duration: 1.6s; }
+}
 .ai-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .ai-panel-quick {
   display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 0;

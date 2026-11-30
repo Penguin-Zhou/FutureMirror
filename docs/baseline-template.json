@@ -1,0 +1,11 @@
+{
+  "$comment": "人类专家基线（Human Baseline）打分模板。流程：1) 取 N 段真实模拟面试会话（建议 ≥10 段）；2) 每段会话由 AI 引擎自动产出五维分数（0-100）；3) 3 名人类评审（HR/技术学长）对同一段会话独立打分，每人一列；4) 填好后运行 node scripts/baseline-eval.js，自动输出 Pearson r / 二次加权 Kappa / 逐维偏差。ai 列由 scripts/baseline-eval.js --ai 自动回填，e* 列为第 e 位专家。",
+  "dims": ["depth", "logic", "expression", "fit", "stress"],
+  "dimNames": { "depth": "内容深度", "logic": "结构逻辑", "expression": "语言表达", "fit": "岗位匹配", "stress": "抗压表现" },
+  "scale": "0-100（五维均值为总分）",
+  "sessions": [
+    { "id": "S01", "transcript": "transcripts/S01.txt", "ai": { "depth": null, "logic": null, "expression": null, "fit": null, "stress": null }, "e1": { "depth": null, "logic": null, "expression": null, "fit": null, "stress": null }, "e2": null, "e3": null },
+    { "id": "S02", "transcript": "transcripts/S02.txt", "ai": null, "e1": null, "e2": null, "e3": null },
+    { "id": "S03", "transcript": "transcripts/S03.txt", "ai": null, "e1": null, "e2": null, "e3": null }
+  ]
+}

@@ -3574,6 +3574,15 @@ try {
 .rhythm-card .status-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .rhythm-notes { margin: 10px 0 6px; padding-left: 16px; font-size: 12.5px; line-height: 1.85; color: var(--muted); }
 
+/* v89：语速轨迹（前半场 vs 后半场）——双条形对比，全直角零投影 */
+.rhythm-trend { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); background: var(--chip-bg); font-size: 12px; }
+.rhythm-trend .rt-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+.rhythm-trend .rt-track { flex: 1; height: 8px; background: transparent; border: 1px solid var(--line); position: relative; overflow: hidden; min-width: 36px; }
+.rhythm-trend .rt-track i { display: block; height: 100%; background: var(--brand); }
+.rhythm-trend .rt-val { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+.rhythm-trend .rt-arrow { color: var(--muted); white-space: nowrap; }
+@media (max-width: 720px) { .rhythm-trend { flex-wrap: wrap; } .rhythm-trend .rt-track { min-width: 60px; } }
+
 /* ---- 报告逐块流式入场 ---- */
 .rv-block { animation: rvIn .34s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes rvIn {
@@ -4627,6 +4636,19 @@ try {
 .ai-msg.ai { align-self: flex-start; background: var(--chip-bg); color: var(--ink); border-bottom-left-radius: 4px; }
 .ai-msg.user { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
 .ai-msg.typing { color: var(--faint); }
+/* v89 · 流式视觉打磨：入场浮现 + 打字光标（零投影 / 全直角 / 令牌不变） */
+.ai-msg { animation: aiMsgIn .16s ease-out both; }
+@keyframes aiMsgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.ai-caret {
+  display: inline-block; width: 2px; height: 1em;
+  background: var(--brand); vertical-align: -.15em; margin-left: 2px;
+  animation: aiCaret .85s steps(1, end) infinite;
+}
+@keyframes aiCaret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ai-msg { animation: none; }
+  .ai-caret { animation-duration: 1.6s; }
+}
 .ai-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .ai-panel-quick {
   display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 0;
@@ -6694,7 +6716,7 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
   cursor: pointer;
   text-align: left;
 }
-.kb-topic-head:hover { background: var(--hover, rgba(0,0,0,.03)); }
+.kb-topic-head:hover { background: var(--chip-bg); }
 .kb-topic-icon { font-size: 22px; }
 .kb-topic-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .kb-topic-name { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--ink); }
@@ -6724,10 +6746,10 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
 .kb-item summary::before { content: "›"; position: absolute; left: 2px; color: var(--muted); }
 .kb-item[open] summary::before { content: "⌄"; }
 .kb-item-body { padding: 0 0 14px 18px; display: flex; flex-direction: column; gap: 10px; }
-.kb-item-d { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-soft, var(--ink)); }
-.kb-qa { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--hover, rgba(0,0,0,.03)); display: flex; flex-direction: column; gap: 6px; }
+.kb-item-d { margin: 0; font-size: 13px; line-height: 1.8; color: var(--muted); }
+.kb-qa { border-left: 3px solid var(--brand); padding: 8px 12px; background: var(--chip-bg); display: flex; flex-direction: column; gap: 6px; }
 .kb-qa-q { font-size: 13px; font-weight: 700; color: var(--ink); }
-.kb-qa-a { font-size: 13px; line-height: 1.8; color: var(--ink-soft, var(--ink)); }
+.kb-qa-a { font-size: 13px; line-height: 1.8; color: var(--muted); }
 .kb-empty { padding: 28px; text-align: center; color: var(--muted); font-family: var(--serif); }
 
 .lab-grid {
@@ -6747,11 +6769,11 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
   color: var(--ink);
 }
 .lab-problem:hover { border-color: var(--ink); }
-.lab-problem.done { border-color: var(--accent); }
+.lab-problem.done { border-color: var(--brand); }
 .lab-no { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--muted); }
 .lab-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .lab-title { font-weight: 700; font-size: 14px; }
-.lab-check { color: var(--accent); font-size: 12px; font-weight: 700; }
+.lab-check { color: var(--brand); font-size: 12px; font-weight: 700; }
 .lab-tags { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--muted); }
 .lab-diff {
   font-family: var(--mono);
@@ -6760,8 +6782,8 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
   border: 1px solid var(--line);
   white-space: nowrap;
 }
-.lab-diff.d-easy { color: var(--ok, #2c7a4b); border-color: var(--ok, #2c7a4b); }
-.lab-diff.d-mid { color: var(--warn, #a05a1c); border-color: var(--warn, #a05a1c); }
+.lab-diff.d-easy { color: var(--green); border-color: var(--green); }
+.lab-diff.d-mid { color: var(--amber); border-color: var(--amber); }
 .lab-back-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .lab-problem-card .lab-signature {
   margin: 8px 0;
@@ -6778,7 +6800,7 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
   margin: 8px 0 0;
   padding: 12px;
   border: 1px solid var(--line);
-  background: var(--hover, rgba(0,0,0,.03));
+  background: var(--chip-bg);
   overflow-x: auto;
   font-size: 12px;
   line-height: 1.6;
@@ -6814,7 +6836,7 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
   margin: 14px 0 0;
   padding: 14px;
   border: 1px solid var(--line);
-  background: var(--hover, rgba(0,0,0,.03));
+  background: var(--chip-bg);
   font-family: var(--mono);
   font-size: 12px;
   line-height: 1.7;
@@ -6823,8 +6845,8 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
   max-height: 420px;
   overflow-y: auto;
 }
-.lab-out .lab-ok, .lab-ok { color: var(--ok, #2c7a4b); font-weight: 700; }
-.lab-out .lab-err, .lab-err { color: var(--danger, var(--accent)); font-weight: 700; }
+.lab-out .lab-ok, .lab-ok { color: var(--green); font-weight: 700; }
+.lab-out .lab-err, .lab-err { color: var(--red); font-weight: 700; }
 .lab-out.lab-ai { min-height: 60px; }
 .lab-out.lab-local { border-style: dashed; }
 
@@ -11020,7 +11042,7 @@ body:has(#view-landing.active) {
         <div class="spec-chip"><span>LLM</span><b>GLM-4-Flash</b></div>
         <div class="spec-chip"><span>Agents</span><b>5 席圆桌</b></div>
         <div class="spec-chip"><span>Scoring</span><b>确定性引擎 + LLM 增强</b></div>
-        <div class="spec-chip"><span>Tests</span><b>jsdom 3181 ／ pytest 89</b></div>
+        <div class="spec-chip"><span>Tests</span><b>jsdom 3250 ／ pytest 97</b></div>
       </aside>
     </div>
   </section>
@@ -11041,7 +11063,7 @@ body:has(#view-landing.active) {
       <span class="tk">五维可解释评分 · 证据引用原话</span><span class="tk tk-sep">✦</span>
       <span class="tk">RAG 混合检索 + 五特征重排</span><span class="tk tk-sep">✦</span>
       <span class="tk">三级降级兜底</span><span class="tk tk-sep">✦</span>
-      <span class="tk">3181 项自动化断言</span><span class="tk tk-sep">✦</span>
+      <span class="tk">3250 项自动化断言</span><span class="tk tk-sep">✦</span>
       <span class="tk">真实 LLM 流式 · GLM-4-FLASH</span><span class="tk tk-sep">✦</span>
       <span class="tk">服务端评分落库</span><span class="tk tk-sep">✦</span>
       <span class="tk">端侧 MINILM 384 维向量</span><span class="tk tk-sep">✦</span>
@@ -11051,7 +11073,7 @@ body:has(#view-landing.active) {
       <span class="tk">五维可解释评分 · 证据引用原话</span><span class="tk tk-sep">✦</span>
       <span class="tk">RAG 混合检索 + 五特征重排</span><span class="tk tk-sep">✦</span>
       <span class="tk">三级降级兜底</span><span class="tk tk-sep">✦</span>
-      <span class="tk">3181 项自动化断言</span><span class="tk tk-sep">✦</span>
+      <span class="tk">3250 项自动化断言</span><span class="tk tk-sep">✦</span>
       <span class="tk">真实 LLM 流式 · GLM-4-FLASH</span><span class="tk tk-sep">✦</span>
       <span class="tk">服务端评分落库</span><span class="tk tk-sep">✦</span>
       <span class="tk">端侧 MINILM 384 维向量</span><span class="tk tk-sep">✦</span>
@@ -12861,7 +12883,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
           <div class="material-icon">💻</div>
           <div>
             <div class="material-name">代码仓库（GitHub / Gitee Public）</div>
-            <div class="material-desc">原生 JS 前端 + FastAPI 后端的完整源码，含 README、3138 项前端断言 + 89 项后端测试</div>
+            <div class="material-desc">原生 JS 前端 + FastAPI 后端的完整源码，含 README、3250 项前端断言 + 97 项后端测试</div>
           </div>
           <span class="material-status pending" id="eval-status-repo">待填写</span>
         </div>
@@ -13109,6 +13131,16 @@ curl "$BASE/api/interviews?sharecode=$SC" \
           <button class="btn btn-sm" style="background:var(--red);color:#fff" onclick="clearAllData()">清空并刷新</button>
         </div>
       </div>
+    </section>
+
+    <!-- 11.5 Agent 决策日志 -->
+    <section class="eval-section" id="eval-decisions">
+      <h2 class="eval-section-title">🧠 Agent 决策日志（Observe–Thought–Action）</h2>
+      <p class="eval-section-sub">面试引擎每个自主决策点的「观察 → 思考 → 行动」结构化记录（与面试时间线同源同刻，不是两套话术）。回答模糊时 Agent 如何自主调整追问策略、调用检索工具、锚定原话，全部可在此逐条核对。仅在当前标签页内存保留（最多 60 条），不上传。</p>
+      <div class="diag-log" id="decision-log">
+        <div class="log-line"><span class="log-time">--:--:--</span><span class="log-msg">暂无决策记录（进入模拟面试对话后自动记录）</span></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="renderDecisionLog()">🔄 刷新决策日志</button></div>
     </section>
 
     <!-- 11. 诊断日志 -->
@@ -14881,11 +14913,35 @@ function rhythmSummary(segments) {
   else notes.push("语速处于舒适区（140–320 字/分），节奏自然");
   if (longPauses >= 2) notes.push(`出现 ${longPauses} 次 2 秒以上停顿，多为边想边说；建议用「结论先行」减少临时组织语言`);
   if (fillerRate > 8) notes.push(`口头禅密度 ${fillerRate}‰ 偏高，可用「停顿」替代「然后/那个」`);
+  /* 语速轨迹：前半场 vs 后半场（v89 增补）——压力面趋势结论 */
+  const mid = Math.ceil(segs.length / 2);
+  const halfCpm = (arr) => {
+    const c = arr.reduce((s, x) => s + x.chars, 0);
+    const m = arr.reduce((s, x) => s + x.ms, 0);
+    return m > 0 ? Math.round((c / m) * 60000) : 0;
+  };
+  const cpmStart = halfCpm(segs.slice(0, mid));
+  const cpmEnd = halfCpm(segs.slice(mid));
+  let trendNote = "";
+  if (cpmStart > 0 && cpmEnd > 0) {
+    const drift = Math.round(((cpmEnd - cpmStart) / cpmStart) * 100);
+    if (drift <= -35) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 ${drift}%）：追问深入后明显降速，压力面表现存疑——建议先给结论再补充论据，稳住节奏`;
+    } else if (drift <= -18) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 ${drift}%）：后半场略有放缓，多为思考加深所致，属正常范围`;
+    } else if (drift >= 35) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 +${drift}%）：明显提速，注意收尾论据的完整性，别为抢进度略过关键细节`;
+    } else if (drift >= 18) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 +${drift}%）：后半场渐入佳境，节奏更加从容`;
+    }
+  }
+  if (trendNote) notes.push(trendNote);
   return {
     hasData: true,
     chars, seconds: Math.round(ms / 100) / 10, segments: segs.length,
     cpm, pauseAvg, longPauses, filler, fillerRate, notes,
     cpmLevel: cpm > 320 ? "快" : cpm < 140 ? "慢" : "适中",
+    cpmStart, cpmEnd, trendNote,
   };
 }
 
@@ -14907,6 +14963,9 @@ function rhythmCard(sum) {
         ${cell(sum.longPauses + " 次", "2 秒以上停顿")}
         ${cell(sum.fillerRate + "‰", "口头禅密度")}
       </div>
+      ${sum.cpmStart > 0 && sum.cpmEnd > 0 && Math.abs(sum.cpmEnd - sum.cpmStart) >= 15
+        ? `<div class="rhythm-trend"><span class="rt-label">语速轨迹</span><span class="rt-track"><i style="width:${Math.max(4, Math.min(100, Math.round((sum.cpmStart / Math.max(sum.cpmStart, sum.cpmEnd)) * 100)))}%"></i></span><span class="rt-val">${sum.cpmStart}</span><span class="rt-arrow">→</span><span class="rt-track"><i style="width:${Math.max(4, Math.min(100, Math.round((sum.cpmEnd / Math.max(sum.cpmStart, sum.cpmEnd)) * 100)))}%"></i></span><span class="rt-val">${sum.cpmEnd} 字/分</span></div>`
+        : ""}
       <ul class="rhythm-notes">${sum.notes.map((n) => `<li>${escHtml(n)}</li>`).join("")}</ul>
       <p class="hint" style="margin-bottom:0">共 ${sum.segments} 段语音、${sum.chars} 字、约 ${sum.seconds} 秒说话时长；时间戳由浏览器语音识别在本地产生，音频不上传。</p>
     </div>`;
@@ -15518,7 +15577,9 @@ function buildMessages(text) {
    * 无测评结果 / 参数不显著时 personaPromptSuffix 返回空串，面试官走通用策略。 */
   const base = SYS_PROMPTS[session.mode] || SYS_PROMPTS.general;
   const suffix = typeof personaPromptSuffix === "function" ? personaPromptSuffix(activePersona()) : "";
-  const msgs = [{ role: "system", content: base + suffix }];
+  /* v89：长程记忆——历史薄弱维度注入系统提示，追问适度向该维度倾斜 */
+  const focus = session.focusDim ? ` 候选人历史数据显示其在「${session.focusDim.name}」维度偏弱（近几场均分 ${session.focusDim.avg}），追问时适度向该维度倾斜：优先要求补充量化结果、追问边界条件与失败复盘。` : "";
+  const msgs = [{ role: "system", content: base + suffix + focus }];
   for (const t of session.turns) {
     msgs.push({ role: "assistant", content: t.question });
     msgs.push({ role: "user", content: t.answer });
@@ -15527,6 +15588,21 @@ function buildMessages(text) {
   return msgs;
 }
 
+/* ---- v89 长程记忆：从历史报告定位薄弱维度（近 3 场均值最低且 <75 才视为偏弱） ---- */
+const LONG_DIMS = [["depth", "内容深度"], ["logic", "结构逻辑"], ["expression", "语言表达"], ["fit", "岗位匹配"], ["stress", "抗压表现"]];
+function weakDimFromHistory() {
+  let hist;
+  try { hist = (store.get("fm_history", []) || []).filter((h) => h && h.dims); } catch (e) { hist = []; }
+  if (!hist.length) return null;
+  let worst = null;
+  for (const [key, name] of LONG_DIMS) {
+    const vals = hist.slice(-3).map((h) => h.dims[key]).filter((v) => typeof v === "number");
+    if (!vals.length) continue;
+    const avg = Math.round(vals.reduce((s, x) => s + x, 0) / vals.length);
+    if (!worst || avg < worst.avg) worst = { key, name, avg };
+  }
+  return worst && worst.avg < 75 ? worst : null;
+}
 /* ---- 模式切换 ---- */
 function setMode(m) {
   session.mode = m;
@@ -15550,7 +15626,8 @@ function planReason(speaker, keyword, notes, mode) {
     tech: `检测到技术关键词「${k}」${notes.includes("量化") ? "且缺少量化数据" : ""} → 派技术面试官深挖原理与取舍`,
     pressure: `回答结构完整但${notes.includes("偏长") ? "篇幅偏长" : "细节待验证"}，压力测试性价比高 → 派压力面试官做边界追问`,
   };
-  return reasons[speaker.id] || `由 ${speaker.name} 按当前模式（${mode}）追问深度`;
+  return (reasons[speaker.id] || `由 ${speaker.name} 按当前模式（${mode}）追问深度`)
+    + (session.focusDim ? `；长程记忆：本场向「${session.focusDim.name}」倾斜加压` : "");
 }
 
 function observerNote(answer) {
@@ -15573,6 +15650,28 @@ function addTimeline(agent, text, kind) {
   tl.scrollTop = tl.scrollHeight;
 }
 
+/* ============================================================
+ * v89 · Agent 决策日志（Observe–Thought–Action）
+ *   把面试引擎的每个自主决策点拆成「观察 → 思考 → 行动」三段结构化
+ *   落盘：时间线（timeline）给人看，决策日志给开发者模式核对——
+ *   两者同源同刻记录，不是两套话术。仅在当前标签页内存保留，不上传。
+ *   开发者模式「Agent 决策日志」板块（eval-decisions）读取渲染。
+ * ============================================================ */
+function logAgentDecision(entry) {
+  try {
+    if (!Array.isArray(session.decisions)) session.decisions = [];
+    session.decisions.push({
+      turn: turn, ts: Date.now(),
+      stage: entry.stage || "",
+      observe: entry.observe || "",
+      thought: entry.thought || "",
+      action: entry.action || "",
+      confidence: entry.confidence || null,
+    });
+    if (session.decisions.length > 60) session.decisions.splice(0, session.decisions.length - 60);
+  } catch (e) { /* 记录失败不影响面试主流程 */ }
+}
+
 /* ---- v43：人格参数在面试中的可感知痕迹 ----
  * 参数不是藏在提示词里的形容词：它必须在这三处留痕，否则「因人施面」不可验证。
  *   ① 出题时：时间线说明「这一问为什么这么问」
@@ -15585,6 +15684,13 @@ function notePersonaBias() {
     `🧬 人格参数「${lastPersonaBias.paramLabel}」→ ${lastPersonaBias.effect}（偏 ${lastPersonaBias.polar} ${lastPersonaBias.pct}%）`,
     false
   );
+  /* v89：人格参数决策落盘 */
+  logAgentDecision({
+    stage: "人格参数",
+    observe: `本轮提问命中人格参数偏置（${lastPersonaBias.paramLabel} 偏 ${lastPersonaBias.polar} ${lastPersonaBias.pct}%）`,
+    thought: `参数只影响提问方式、不参与评分——如实留痕，供报告页与开发者模式核对`,
+    action: `系统提示词追加人格参数后缀后出题`,
+  });
   lastPersonaBias = null;
 }
 
@@ -15728,12 +15834,27 @@ function sendMsgMock(text, speaker, keyword, notes, anchors) {
   setTimeout(() => {
     addTimeline("提问规划", `📋 决策：${planReason(speaker, keyword, notes, mode)}（置信度 ${Math.min(95, 60 + turn * 6)}%）`, false);
   }, 320);
+  /* v89：派发决策落盘（Mock 通道与真实通道同款结构） */
+  logAgentDecision({
+    stage: "派发规划",
+    observe: notes,
+    thought: planReason(speaker, keyword, notes, mode),
+    action: `派发 ${speaker.name} 对「${keyword.slice(0, 14)}」做追问`,
+    confidence: Math.min(95, 60 + turn * 6),
+  });
 
   setTimeout(() => {
     if (gen !== roundGen) return;   // v50：本轮已作废
     if (mode === "tech" || (mode === "general" && turn % 2 === 0)) {
       const tool = KB_QUERY_TOOL[turn % KB_QUERY_TOOL.length];
       addTimeline(speaker.name, "准备调用工具…", false);
+      /* v89：自主调用工具的决策落盘——观察（缺追问素材）→ 思考（检索补证）→ 行动（search_kb） */
+      logAgentDecision({
+        stage: "工具调用",
+        observe: `本轮为${MODE_SHORT[mode] || mode}深挖方向，需补充「${keyword.slice(0, 14)}」的追问素材`,
+        thought: `泛化追问证据弱，先检索知识库（${tool}）再生成追问，追问可落到具体条目`,
+        action: `search_kb("${keyword} ${tool}")`,
+      });
       setTimeout(() => {
         if (gen !== roundGen) return;
         addTimeline(speaker.name, `⏳ search_kb("${keyword} ${tool}") 调用中…`, "tool");
@@ -15881,7 +16002,22 @@ async function sendMsgReal(text, speaker, keyword, notes, anchors) {
 
   addTimeline("提问规划", `🧠 分析回答要点「${keyword.slice(0, 14)}」…`, false);
   setTimeout(() => addTimeline("提问规划", `📋 决策：${planReason(speaker, keyword, notes, session.mode)}（置信度 ${Math.min(95, 60 + turn * 6)}%）`, false), 320);
+  /* v89：派发决策落盘（真实通道） */
+  logAgentDecision({
+    stage: "派发规划",
+    observe: notes,
+    thought: planReason(speaker, keyword, notes, session.mode),
+    action: `派发 ${speaker.name} 对「${keyword.slice(0, 14)}」做追问`,
+    confidence: Math.min(95, 60 + turn * 6),
+  });
   addTimeline("模型调用", `🌐 ${llmLabel()} · stream=true`, "tool");
+  /* v89：模型通道决策落盘 */
+  logAgentDecision({
+    stage: "模型调用",
+    observe: `追问文本已就绪（${speaker.name} · ${MODE_SHORT[session.mode] || session.mode}）`,
+    thought: `沿用当前通道流式生成，首字延迟低于非流式，且可边生成边渲染`,
+    action: `${llmLabel()} · stream=true`,
+  });
 
   showTyping("模型生成中");     // v24：首字到达前的等待反馈
   const bubble = document.createElement("div");
@@ -15911,7 +16047,9 @@ async function sendMsgReal(text, speaker, keyword, notes, anchors) {
     await streamChat(buildMessages(text), piece => {
       if (!streamStarted) { streamStarted = true; hideTyping(); }
       full += piece;
-      bubble.textContent = full;
+      /* v89：流式期间在气泡尾部挂朱红光标（textContent 换成 escHtml+caret 重绘），
+       * 结束后由下方一次性还原为纯文本，光标随之消失。 */
+      bubble.innerHTML = escHtml(full) + '<span class="ai-caret" aria-hidden="true"></span>';
       chatAutoScroll();
     }, ctrl.signal);
     /* v50：回复回来时这一轮可能已经被「重新面试」作废——直接丢弃，不写时间线、不写会话 */
@@ -15922,9 +16060,19 @@ async function sendMsgReal(text, speaker, keyword, notes, anchors) {
       return;
     }
     addTimeline("模型调用", `✅ 流式输出完成（${full.length} 字）`, "tool");
+    bubble.textContent = full;   /* v89：流结束，撤掉打字光标再挂锚点标签 */
     // v40：模型流式输出结束后，把「锚定你哪句话」回挂到追问气泡
     refHits = annotateAnchorRef(bubble, full, anchors, turn - 1);
-    if (refHits.length) addTimeline(speaker.name, `⚓ 追问锚定原话「${refHits[0]}」→ 模型复述并深挖该片段`, "note");
+    if (refHits.length) {
+      addTimeline(speaker.name, `⚓ 追问锚定原话「${refHits[0]}」→ 模型复述并深挖该片段`, "note");
+      /* v89：追问策略调整决策落盘——模糊回答时自主收紧到具体原话片段 */
+      logAgentDecision({
+        stage: "追问策略",
+        observe: `回答复述了上一轮原话「${refHits[0]}」`,
+        thought: `锚定原话片段深挖比泛化追问更可核查，且能给观察员留下确定性证据`,
+        action: `追问锚定到原话片段（第 ${turn - 1} 轮回答）`,
+      });
+    }
     /* v43：真实通道下出题由模型决定，这里如实说明「参数已进提示词」，
      * 而不是假装我们知道模型一定照做。 */
     if (typeof personaPromptSuffix === "function" && personaPromptSuffix(activePersona())) {
@@ -16013,6 +16161,11 @@ function restartInterview() {
   deepDive = { topic: null, left: 0 };
   $("chat-body").innerHTML = '<div class="msg msg-system">面试开始：选择模式并发送第一条消息，AI 面试官团队将依次提问</div>';
   $("timeline").innerHTML = '<div class="tl-item" style="color:var(--faint)">面试开始后，这里实时展示提问规划、资料检索与证据记录。</div>';
+  /* v89：长程记忆——开面时读历史定位薄弱维度，本轮追问自动加压 */
+  session.focusDim = weakDimFromHistory();
+  if (session.focusDim) {
+    setTimeout(() => addTimeline("提问规划", `🧠 长程记忆：近几场「${session.focusDim.name}」均分 ${session.focusDim.avg}（全场最低）→ 本场已加大该方向追问力度`, "note"), 400);
+  }
   setCurrentSpeaker("提问规划");
   // 重置实时能力追踪器与进度条
   $("live-radar").innerHTML = "";
@@ -18248,14 +18401,32 @@ async function renderReport(force) {
     const history = store.get("fm_history", []);
     const last = history[history.length - 1];
     if (!last || last.total !== total || last.turns !== session.turns.length) {
-      history.push({ date: new Date().toLocaleDateString("zh-CN"), total, turns: session.turns.length });
+      /* v89：落盘五维分数（不只总分）——供下次面试「长程记忆」定位薄弱维度加压追问 */
+      const dimsSnap = {};
+      (dims || []).forEach((d) => { if (d && d.key) dimsSnap[d.key] = d.score; });
+      history.push({ date: new Date().toLocaleDateString("zh-CN"), total, turns: session.turns.length, dims: dimsSnap });
       store.set("fm_history", history.slice(-8), true);
     }
   }
   const history = store.get("fm_history", []);
+  /* v89：长程记忆成长追踪——薄弱维度上场次 vs 本场对比 */
+  const dimHist = history.filter((h) => h && h.dims);
+  let growthLine = "";
+  if (dimHist.length >= 2) {
+    const prev = dimHist[dimHist.length - 2].dims, cur = dimHist[dimHist.length - 1].dims;
+    const NAMES = { depth: "内容深度", logic: "结构逻辑", expression: "语言表达", fit: "岗位匹配", stress: "抗压表现" };
+    let wk = null;
+    for (const k of Object.keys(NAMES)) {
+      if (typeof prev[k] === "number" && typeof cur[k] === "number" && (!wk || prev[k] < prev[wk])) wk = k;
+    }
+    if (wk) {
+      const d = cur[wk] - prev[wk];
+      growthLine = `<p class="hint" style="margin:4px 0 0">🧠 长程记忆：上次薄弱的「${NAMES[wk]}」${prev[wk]} → ${cur[wk]} 分（${d > 0 ? "+" : ""}${d}）${d > 0 ? "——上一场的追问加压有反馈，继续保持" : "——本场已加大该方向追问力度，下次对比效果"}</p>`;
+    }
+  }
   $("history-box").innerHTML = history.length >= 2
     ? `<div style="display:grid;place-items:center">${historySVG(history)}</div>
-       <p class="hint" style="text-align:center">共 ${history.length} 次模拟记录：${history.map(h => h.total).join(" → ")}</p>`
+       <p class="hint" style="text-align:center">共 ${history.length} 次模拟记录：${history.map(h => h.total).join(" → ")}</p>${growthLine}`
     : `<p class="hint">已完成 1 次模拟。再完成一次面试（可换模式），即可查看进步曲线对比。</p>`;
 
   // v10：总分旁显示「较上次」变化（历史最后一条为本次，倒数第二条为上次）
@@ -24203,6 +24374,8 @@ function enterEvaluator(target) {
   try { updateEvalMaterials(); } catch (e) {}
   // 初始化 MCP 控制台（如果尚未初始化）
   try { if (typeof initMcpConsole === "function") initMcpConsole(); } catch (e) {}
+  // 渲染 Agent 决策日志（v89）
+  try { if (typeof renderDecisionLog === "function") renderDecisionLog(); } catch (e) {}
   // 滚动到目标板块
   if (target) {
     setTimeout(() => {
@@ -24420,6 +24593,37 @@ function renderDevLog() {
       <span class="log-type ${l.type}">[${l.type.toUpperCase()}]</span>
       <span class="log-msg">${l.msg}</span>
     </div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- v89 · Agent 决策日志（Observe–Thought–Action） ----------
+ * 数据源：interview 模块的 session.decisions（与面试时间线同源同刻）。
+ * 渲染为「观察 / 思考 / 行动」三段卡片，开发者在「Agent 决策日志」板块
+ * 逐条核对引擎的自主决策：派发规划 / 工具调用 / 追问策略 / 人格参数。 */
+function renderDecisionLog() {
+  const box = $("decision-log");
+  if (!box) return;
+  let decisions = [];
+  try {
+    if (typeof session !== "undefined" && Array.isArray(session.decisions)) decisions = session.decisions;
+  } catch (e) {}
+  if (!decisions.length) {
+    box.innerHTML = '<div class="log-line"><span class="log-time">--:--:--</span><span class="log-msg">暂无决策记录（进入模拟面试对话后自动记录）</span></div>';
+    return;
+  }
+  const stageLabel = { 派发规划: "规划", 工具调用: "工具", 追问策略: "策略", 人格参数: "人格" };
+  box.innerHTML = decisions.map((d) => {
+    const t = new Date(d.ts).toLocaleTimeString("zh-CN");
+    const conf = d.confidence ? `<span class="log-type ok">置信 ${d.confidence}%</span>` : "";
+    return `
+    <div class="tl-item" style="margin-bottom:10px">
+      <span class="tl-agent">${escHtml(stageLabel[d.stage] || d.stage || "决策")} · 第 ${d.turn} 轮</span><br>
+      <b>👁 观察</b>　${escHtml(d.observe)}<br>
+      <b>💡 思考</b>　${escHtml(d.thought)}<br>
+      <b>⚙️ 行动</b>　${escHtml(d.action)} ${conf}
+      <span class="log-time" style="float:right">${t}</span>
+    </div>`;
+  }).join("");
   box.scrollTop = box.scrollHeight;
 }
 
@@ -28029,7 +28233,7 @@ async function sendAiAssistant() {
 
   /* 1.5) v36 报告追问：已载入报告上下文时，基于真实报告数据作答（不编造分数） */
   if (aiReportCtx) {
-    const bubble = appendAiMsg("ai", "思考中…", true);
+    const bubble = appendAiMsg("ai", aiThinkingHTML(), true);
     if (bubble) bubble.classList.add("typing");
     if (llm || fmApi.backendReady()) {
       const ctrl = new AbortController();
@@ -28041,11 +28245,11 @@ async function sendAiAssistant() {
           { role: "user", content: `问题：${q}\n\n${aiReportCtx}` },
         ], (piece) => {
           full += piece;
-          if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full; }
+          if (bubble) aiStreamPaint(bubble, full);
           const b2 = $("ai-assistant-messages");
           if (b2) b2.scrollTop = b2.scrollHeight;
         }, ctrl.signal);
-        if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full || "（模型未返回内容）"; }
+        if (bubble) aiStreamDone(bubble, full);
       } catch (e) {
         if (bubble) {
           bubble.classList.remove("typing");
@@ -28065,7 +28269,7 @@ async function sendAiAssistant() {
    *    直连 Key 与本地检索退为第二、第三级，语义与面试通道一致。 */
   const history = aiRecentHistory();
   if (typeof fmApi !== "undefined" && fmApi.assistantReady()) {
-    const bubble = appendAiMsg("ai", "思考中…", true);
+    const bubble = appendAiMsg("ai", aiThinkingHTML(), true);
     if (bubble) bubble.classList.add("typing");
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 60000);
@@ -28074,7 +28278,7 @@ async function sendAiAssistant() {
     try {
       await fmApi.assistantChat(q, history, (piece) => {
         full += piece;
-        if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full; }
+        if (bubble) aiStreamPaint(bubble, full);
         const box = $("ai-assistant-messages");
         if (box) box.scrollTop = box.scrollHeight;
       }, (meta) => {
@@ -28082,7 +28286,7 @@ async function sendAiAssistant() {
          * 免得引用条先出现、回答后长，观感像两段错位的内容 */
         if (meta && Array.isArray(meta.citations)) cites = meta.citations;
       }, ctrl.signal);
-      if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full || "（模型未返回内容）"; }
+      if (bubble) aiStreamDone(bubble, full);
       aiCitationLine(cites);
       aiScrollToAnswer(bubble);
     } catch (e) {
@@ -28100,7 +28304,7 @@ async function sendAiAssistant() {
   const hits = typeof retrieve === "function" ? retrieve(q, 3) : [];
   if (typeof llm !== "undefined" && llm) {
     const ctx = hits.map((h, i) => `[${i + 1}] ${h.title}：${h.content}`).join("\n");
-    const bubble = appendAiMsg("ai", "思考中…", true);
+    const bubble = appendAiMsg("ai", aiThinkingHTML(), true);
     if (bubble) bubble.classList.add("typing");
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 60000);
@@ -28111,11 +28315,11 @@ async function sendAiAssistant() {
         { role: "user", content: `问题：${q}\n\n参考资料：\n${ctx || "（无检索结果）"}` },
       ], piece => {
         full += piece;
-        if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full; }
+        if (bubble) aiStreamPaint(bubble, full);
         const box = $("ai-assistant-messages");
         if (box) box.scrollTop = box.scrollHeight;
       }, ctrl.signal);
-      if (bubble) { bubble.classList.remove("typing"); bubble.textContent = full || "（模型未返回内容）"; }
+      if (bubble) aiStreamDone(bubble, full);
       if (hits.length) {
         aiCitationLine(hits.map(h => ({ title: h.source || h.title })));
       }
@@ -28215,6 +28419,27 @@ function appendAiMsg(role, text, isHtml) {
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
   return div;
+}
+
+/* ============================================================
+ * v89 · 流式视觉打磨（助手通道）
+ *   思考态：静态「思考中…」→ 三点墨点呼吸（复用 v24 typing-dots）；
+ *   流式中：气泡尾部挂朱红光标，逐块重绘（escHtml 后拼 caret）；
+ *   结束时一次性替换为纯文本，光标消失；
+ *   全程跟随滚动到底。零投影 / 全直角 / 令牌体系不变。
+ * ============================================================ */
+function aiThinkingHTML() {
+  return '<span class="typing-dots" aria-label="思考中"><i></i><i></i><i></i></span>';
+}
+function aiStreamPaint(bubble, full) {
+  if (!bubble) return;
+  bubble.classList.remove("typing");
+  bubble.innerHTML = escHtml(full) + '<span class="ai-caret" aria-hidden="true"></span>';
+}
+function aiStreamDone(bubble, full) {
+  if (!bubble) return;
+  bubble.classList.remove("typing");
+  bubble.textContent = full || "（模型未返回内容）";
 }
 
 /* ============================================================

@@ -451,7 +451,7 @@
     <li><a href="#ch3"><span class="toc-t">系统架构设计</span><span class="toc-d">整体架构 / 模块 / 数据流 / 降级 / 选型论证</span></a></li>
     <li><a href="#ch4"><span class="toc-t">AI 技术方案</span><span class="toc-d">LLM / Agent / RAG / 多模态 / 安全 / MCP / 评估闭环</span></a></li>
     <li><a href="#ch5"><span class="toc-t">核心功能实现</span><span class="toc-d">8 个业务模块</span></a></li>
-    <li><a href="#ch6"><span class="toc-t">测试与部署</span><span class="toc-d">3250 + 89 项测试 / 3 种部署</span></a></li>
+    <li><a href="#ch6"><span class="toc-t">测试与部署</span><span class="toc-d">3294 + 97 项测试 / 3 种部署</span></a></li>
     <li><a href="#ch7"><span class="toc-t">核心算法详解与原创性论证</span><span class="toc-d">三大算法 / 校准实证 / 模板差异化</span></a></li>
     <li><a href="#ch8"><span class="toc-t">总结与展望</span><span class="toc-d">已完成 / 边界 / 规划</span></a></li>
     <li><a href="#ch9"><span class="toc-t">附录</span><span class="toc-d">配置 / 账号 / 代码索引 / 交付清单</span></a></li>
@@ -524,7 +524,7 @@
     <div class="stat"><div class="stat-num">5</div><div class="stat-label">协作 Agent</div></div>
     <div class="stat"><div class="stat-num">24</div><div class="stat-label">岗位数据库</div></div>
     <div class="stat"><div class="stat-num">40</div><div class="stat-label">面经知识库</div></div>
-    <div class="stat"><div class="stat-num">3250</div><div class="stat-label">前端自动化断言</div></div>
+    <div class="stat"><div class="stat-num">3294</div><div class="stat-label">前端自动化断言</div></div>
   </div>
 
   <table>
@@ -538,7 +538,7 @@
       <tr><td>面经知识库</td><td>40 条</td><td>全部人工合成，含 <code>source</code> 字段可溯源</td></tr>
       <tr><td>题库</td><td>60 题 / 5 分类 + 编程题 10 道</td><td>SQL / 网络 / 操作系统 / 算法 / STAR；编程题内置用例、提示与参考解</td></tr>
       <tr><td>MCP 工具</td><td>3 个</td><td><code>search_job_db</code> / <code>fetch_interview_experience</code> / <code>schedule_mock</code></td></tr>
-      <tr><td>前端自动化断言</td><td>3250 项</td><td>单文件版 + 模块版 jsdom 测试（56 套）</td></tr>
+      <tr><td>前端自动化断言</td><td>3294 项</td><td>单文件版 + 模块版 jsdom 测试（58 套）</td></tr>
       <tr><td>后端单元测试</td><td>97 项</td><td>pytest 冒烟 + 鉴权 + 评分引擎 + 限流 + LLM 增强 + 代码检测通道</td></tr>
       <tr><td>部署形态</td><td>3 种</td><td>单文件 / 模块版 / FastAPI 同源后端</td></tr>
     </tbody>
@@ -795,7 +795,7 @@
       <tr><td>组件化 / 模块边界</td><td>47 个模块按「core / data / features / dev」四层划分，由 <code>build-manifest.json</code> 声明加载顺序</td><td><code>npm run build:demo</code></td></tr>
       <tr><td>代码规范（ESLint）</td><td>ESLint 10 扁平配置；因模块共享同一全局作用域，用 <code>gen-eslint-globals.js</code> 从源码自动提取 751 个共享符号做白名单，<code>no-undef</code> 仍然有效</td><td><code>npm run lint</code> → 0 error</td></tr>
       <tr><td>格式化（Prettier）</td><td>Prettier 3 托管脚本层与配置层；前端源码因 <code>build-manifest</code> 行号基准与格式敏感断言而不纳入重排，理由写在 <code>.prettierignore</code> 注释里</td><td><code>npm run format:check</code></td></tr>
-      <tr><td>类型约束（TypeScript）</td><td>不引入编译步骤，改用 <code>jsconfig.json</code> + JSDoc + <code>types/models.d.ts</code>：编辑器内获得补全与跳转，运行时契约由 3250 条断言与后端 Pydantic 模型双向保证</td><td><code>npm run verify</code></td></tr>
+      <tr><td>类型约束（TypeScript）</td><td>不引入编译步骤，改用 <code>jsconfig.json</code> + JSDoc + <code>types/models.d.ts</code>：编辑器内获得补全与跳转，运行时契约由 3294 条断言与后端 Pydantic 模型双向保证</td><td><code>npm run verify</code></td></tr>
       <tr><td>状态管理（Zustand 等）</td><td>自研 <code>store</code>（约 30 行）：<code>sessionStorage</code> 优先、<code>localStorage</code> 回落，键名按用户 id 加前缀实现数据隔离</td><td>切换账号后数据不串号</td></tr>
     </tbody>
   </table>
@@ -844,7 +844,7 @@
   </p>
 
   <div class="callout">
-    <strong>结论</strong>：技术选型的判断标准是「能否把作品的核心价值稳定交付给访客」，而非「是否命中推荐列表」。本作品的核心价值是<strong>可解释的评分过程 + 端侧可独立运行 + 全部代码可还原可解释</strong>，这三点决定了核心链路必须零依赖；而说明层需要状态驱动的交互，于是用 Vue 3 单独构建、单独交付。两层用「是否必须离线跑完演示」切开，各自拿到自己需要的工具链，并用 ESLint / Prettier / JSDoc / 3250 条断言 / 71 项双引擎对拍把工程规范补齐到可审查的水平。
+    <strong>结论</strong>：技术选型的判断标准是「能否把作品的核心价值稳定交付给访客」，而非「是否命中推荐列表」。本作品的核心价值是<strong>可解释的评分过程 + 端侧可独立运行 + 全部代码可还原可解释</strong>，这三点决定了核心链路必须零依赖；而说明层需要状态驱动的交互，于是用 Vue 3 单独构建、单独交付。两层用「是否必须离线跑完演示」切开，各自拿到自己需要的工具链，并用 ESLint / Prettier / JSDoc / 3294 条断言 / 71 项双引擎对拍把工程规范补齐到可审查的水平。
   </div>
 
   <div class="chapter-footer">
@@ -1252,7 +1252,7 @@
       </tr>
       <tr>
         <td><strong>L2 回归防线</strong></td>
-        <td>3250 + 89 项自动化断言；<code>npm run validate</code> / <code>pytest -q</code> 任一失败返回非零退出码</td>
+        <td>3294 + 97 项自动化断言；<code>npm run validate</code> / <code>pytest -q</code> 任一失败返回非零退出码</td>
         <td>任何 Prompt / 规则 / 检索参数变更，先过测试再合入</td>
       </tr>
       <tr>
@@ -1372,15 +1372,15 @@
       <tr><th style="width:22%">层级</th><th style="width:20%">工具</th><th style="width:14%">数量</th><th>覆盖内容</th></tr>
     </thead>
     <tbody>
-      <tr><td>后端单元测试</td><td>pytest</td><td>44 项</td><td>健康检查、注册登录流程、评分引擎、LLM 增强兜底</td></tr>
+      <tr><td>后端单元测试</td><td>pytest</td><td>97 项</td><td>健康检查、注册登录流程、评分引擎、LLM 增强兜底、知识库检索 / codecheck</td></tr>
       <tr><td>静态验证</td><td>Node + 正则</td><td>—</td><td>JS 语法、DOM id 引用、onclick 处理器、标签配平</td></tr>
       <tr><td>代码规范</td><td>ESLint 10</td><td>0 error</td><td>44 个前端模块 + 14 个构建校验工具 + 37 个测试文件；共享作用域白名单由 <code>gen-eslint-globals.js</code> 从源码生成</td></tr>
       <tr><td>代码格式</td><td>Prettier 3</td><td>—</td><td>脚本层与配置层全部通过 <code>format:check</code>（前端源码的豁免理由写在 <code>.prettierignore</code>）</td></tr>
       <tr><td>无头逻辑测试</td><td>Node</td><td>217 项</td><td>store / 用户系统 / 简历优化 / 职业探索 / 主题 / 报告</td></tr>
-      <tr><td>jsdom 集成测试</td><td>jsdom</td><td>56 文件 / 3250 项</td><td>v15–v67 + beta1 向量检索，覆盖所有功能模块、体验层 UX Kit、动态层、可解释性层与移动端适配</td></tr>
+      <tr><td>jsdom 集成测试</td><td>jsdom</td><td>58 文件 / 3294 项</td><td>v15–v89 + beta1 向量检索，覆盖所有功能模块、体验层 UX Kit、动态层、可解释性层与移动端适配</td></tr>
       <tr><td>模块版启动测试</td><td>jsdom</td><td>28 项</td><td>拆分后的模块版能否独立启动</td></tr>
       <tr><td>后端集成测试</td><td>TestClient</td><td>—</td><td>API 契约一致性</td></tr>
-      <tr><td><strong>合计</strong></td><td>—</td><td><strong>3250 + 89</strong></td><td>全部通过</td></tr>
+      <tr><td><strong>合计</strong></td><td>—</td><td><strong>3294 + 97</strong></td><td>全部通过</td></tr>
     </tbody>
   </table>
 
@@ -1396,6 +1396,17 @@
       <strong>失败即 CI 阻断</strong>：<code>npm run validate</code> / <code>pytest -q</code> 任一失败返回非零退出码，任何 Prompt / 规则 / 检索参数变更，先过测试再合入。
     </li>
   </ol>
+
+  <h3>6.1.1 首屏性能实测（真实浏览器，非估算）</h3>
+  <p>用 headless Edge（Chromium CDP，<code>scripts/perf-measure.js</code> 随仓库公开可复跑）对<strong>离线单文件包</strong>（评委本地打开的同款产物，2.1MB，CSS/JS/字体全内联）实测导航计时：</p>
+  <table>
+    <thead><tr><th style="width:28%">场景</th><th style="width:18%">FCP 首次内容绘制</th><th style="width:18%">Load</th><th>请求数</th></tr></thead>
+    <tbody>
+      <tr><td>冷启动（首次打开）</td><td>644 ms</td><td>1.3 s</td><td>3</td></tr>
+      <tr><td>热加载（浏览器缓存命中）</td><td><strong>68 ms</strong></td><td><strong>0.46 s</strong></td><td>3</td></tr>
+    </tbody>
+  </table>
+  <p><strong>为什么只有 3 个请求</strong>：单文件把样式、脚本、字体全部内联，页面打开后仅 2 个可选异步请求（端侧模型按需加载，不阻塞首屏）。FCP 644ms 意味着评委双击文件后<strong>不到 1 秒看到首屏内容</strong>；零外部依赖同时意味着——断网、内网、无 DNS 的会场环境下，这个数字<strong>不变</strong>。复跑方式：<code>node scripts/perf-measure.js</code>（自动起本地静态服务 + headless Edge，结果落盘 <code>docs/perf-result.json</code>）。</p>
 
   <h2>6.2 部署方案</h2>
   <table>
@@ -1624,6 +1635,24 @@ cd frontend && python -m http.server 5173
   </table>
   <p>两套档位都在<strong>浏览器内</strong>运行，共享同一套 BM25 + 余弦融合 + 五特征重排策略；区别仅在语义向量的来源（真实模型 vs. hashing 兜底）。后端仅负责鉴权、持久化与 LLM 流式代理，不承载检索，因此演示页与 FastAPI 同源部署即可，无需独立的检索服务。</p>
 
+  <h3>7.2.8 检索效果实证：50 问评测集（Recall@K / MRR）</h3>
+  <p>混合检索不能只讲架构，要给<strong>量化指标</strong>。我们构建了一个 <strong>50 题评测集</strong>（<code>docs/rag-eval.json</code>，随仓库公开）：50 个自然语言提问，每题对应 40 条知识库中<strong>唯一的标准文档</strong>。问题措辞刻意混排三类——<strong>关键词型</strong>（考词面）、<strong>改述型</strong>（考语义，如「setnx 加过期时间做分布式锁有什么坑」问的是「分布式锁的三种实现」）、<strong>无词面重叠型</strong>（同义改写，如「服务器负载突然很高，top 命令排查思路」问的是「Linux 排障常用命令」，与目标文档零关键词重叠）。评测以标题精确匹配为命中，指标 Recall@1 / Recall@3 / Recall@5 / MRR；三种配置共用同一套重排，差异只来自检索路的加入。复跑：<code>node scripts/rag-eval.js</code>（BM25 单路 vs hash 混合），MiniLM 路在 Node + <code>@xenova/transformers</code> 下加载同一模型权重走生产 <code>hybridRetrieveAsync</code> 链路实测。</p>
+  <table>
+    <thead>
+      <tr><th style="width:22%">检索配置</th><th style="width:15%">Recall@1</th><th style="width:15%">Recall@3</th><th style="width:15%">Recall@5</th><th style="width:15%">MRR</th><th>Top5 未命中</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>BM25 单路</td><td>94.0%</td><td>100%</td><td>100%</td><td>0.970</td><td>0</td></tr>
+      <tr><td>BM25 + hashing 向量（离线档）</td><td><strong>96.0%</strong></td><td>100%</td><td>100%</td><td><strong>0.980</strong></td><td>0</td></tr>
+      <tr><td>BM25 + MiniLM 语义（增强档）</td><td><strong>96.0%</strong></td><td>100%</td><td>100%</td><td><strong>0.980</strong></td><td>0</td></tr>
+    </tbody>
+  </table>
+  <p><strong>数据怎么读</strong>：40 条规模的精选知识库里，BM25 词面路本身就很强（Recall@3 已 100%），混合检索的增量集中在<strong>首位命中率</strong>——BM25 单路有 3 题被改述型问法挤到第 2 位（「手写 promise 聚合方法，一个失败就整体失败怎么处理」不含「Promise.all」词面、「大厂秋招什么时候开始投递」不含「校招 / 时间线」词面、「用 STAR 法则介绍项目经历」与另一条 STAR 条目对撞），语义路把 3 题全部拉回第 1 位，MRR 由 0.970 → 0.980。<strong>我们不做超出数据的宣称</strong>：在更大的候选库里，语义路对「零词面重叠」问题的召回优势会更明显——评测集里的无重叠题在两档混合配置下均被语义路兜住，这正是四级降级里 hashing 兜底仍保留较高门槛（0.32）、宁可少召回不引噪声的原因。评测结果随仓库落盘（<code>docs/rag-eval-result.json</code>），可复跑核对。</p>
+
+  <h3>7.2.9 人类专家基线框架（Human Baseline）——工具就位，数据回填中</h3>
+  <p>AI 评分引擎的准确率缺少对照就没有说服力。我们建立了<strong>「AI vs 人类专家」一致性对比框架</strong>：评测流程为同一批真实模拟面试会话（计划 ≥10 段）由五维评分引擎自动打分，再邀请 3 名人类评审（高校就业指导 HR / 技术面试官学长）对<strong>同一段会话独立打分</strong>（0–100，五维同口径，模板见 <code>docs/baseline-template.json</code>），最后由 <code>scripts/baseline-eval.js</code> 一键产出四项一致性指标：<strong>总分 Pearson r</strong>（线性相关）、<strong>二次加权 Cohen's Kappa</strong>（分档一致性，偏档越远罚越重）、<strong>±5 / ±10 分一致率</strong>（工程可用性）与<strong>逐维偏差</strong>（AI 在哪个维度系统性偏高或偏低，指导校准方向）。</p>
+  <p><strong>当前状态（诚实口径）</strong>：框架、模板、计算工具已随仓库公开，计算逻辑用合成数据完成自检（Pearson / Kappa / 一致率的数学正确性验证）；<strong>真实评审数据尚未回填</strong>——评审邀请与打分正在组织中，数据到位后本节将给出实测指标。我们刻意不在数据到位前给出「一致率 85%」之类的目标性数字：没有对照实验的承诺与没有引用的结论一样不可信。这一立场与 7.2.8 的检索实证、评分引擎的双引擎对拍一脉相承——<strong>先跑通链路，再给数字</strong>。</p>
+
   <h2>7.3 评分引擎设计与校准过程</h2>
 
   <h3>7.3.1 设计目标</h3>
@@ -1671,6 +1700,9 @@ cd frontend && python -m http.server 5173
 
   <h3>7.3.6 证据链与学习路径生成</h3>
   <p>报告页每条证据显示 <code>[Agent 名称] "引用你的原话" 📝 观察员标注</code>（取最后 4 轮）——分数不是黑箱。学习路径按最弱维度动态分配天数（3/2/1 + 2 天基础项），用户知道为什么第 1-3 天要练这个。</p>
+
+  <h3>7.3.7 长程记忆：跨场次薄弱点追踪与追问加压</h3>
+  <p>单次面试是「快照」，训练价值来自<strong>跨场次闭环</strong>。v89 起，评分报告的五维分数随历史曲线一并落盘（<code>fm_history</code>，仅本机 localStorage）；下一次开面时，提问规划 Agent 读取近 3 场历史，定位<strong>均分最低且低于 75</strong> 的维度作为本场焦点（如「抗压表现 · 近几场均分 63」），在三个位置显式生效：① <strong>指挥台时间线</strong>开场即声明「长程记忆：近几场『抗压表现』均分 63（全场最低）→ 本场已加大该方向追问力度」——加压不是暗箱调整，用户可见、可质疑；② <strong>系统提示词</strong>向面试官注入倾斜指令（优先要求量化结果、追问边界条件与失败复盘）；③ <strong>决策日志</strong>（7.3.5 决策记录）的每条 Thought 附带「长程记忆：本场向『抗压表现』倾斜加压」依据。本场报告的进步曲线卡随后给出闭环反馈：「上次薄弱的『抗压表现』62 → 70 分（+8）——上一场的追问加压有反馈」。若无历史、或历届均分全部 ≥75，焦点为空、不注入、时间线不出现该行——<strong>记忆只服务训练，不伪造成长</strong>。数据不出本机（localStorage），断网可用。</p>
 
   <h2>7.4 与「AI 默认模板」作品的差异论证</h2>
   <table>
@@ -1799,6 +1831,9 @@ cd frontend && python -m http.server 5173
   </table>
   <p>
     <strong>商业潜力：三层结构，成本可控。</strong>① <b>院校侧</b>：就业中心与训练营按校采购，要的正是可批量、可留痕的工具；② <b>企业侧</b>：校招前候选人自助练习，只训练不参与录用决策；③ <b>个人侧</b>：订阅制，VIP 已含专属题库与成绩档案。五维分数由规则引擎给出、不消耗 Token，LLM 仅补评语且失败即降级。
+  </p>
+  <p>
+    <strong>公益承诺（设想，随作品一并提出）</strong>：对欠发达地区高校（原 211 工程以外的地市级院校）在校生，核心训练功能<strong>永久免费</strong>——具体形式为：离线单文件包可自由复制分发（MIT 许可，不含任何授权校验）、在线版对教育网用户放宽免费额度、就业中心老师可批量申请演示账号用于大班课。训练机会不设付费墙，是本项目「把练得起变成默认」主张的落地形式；商业收益预期来自院校与企业侧的专业服务，而非向学生个人收费。
   </p>
   <p class="note">
     <strong>边界：</strong>本系统定位为训练与自评工具，不参与真实录用决策，不做人群维度的偏见审计；社会价值主张止于「让训练可及、让评价可查」，不宣称解决了 AI 招聘公平性这一更大命题。

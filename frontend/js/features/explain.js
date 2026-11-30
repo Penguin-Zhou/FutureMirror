@@ -394,11 +394,35 @@ function rhythmSummary(segments) {
   else notes.push("语速处于舒适区（140–320 字/分），节奏自然");
   if (longPauses >= 2) notes.push(`出现 ${longPauses} 次 2 秒以上停顿，多为边想边说；建议用「结论先行」减少临时组织语言`);
   if (fillerRate > 8) notes.push(`口头禅密度 ${fillerRate}‰ 偏高，可用「停顿」替代「然后/那个」`);
+  /* 语速轨迹：前半场 vs 后半场（v89 增补）——压力面趋势结论 */
+  const mid = Math.ceil(segs.length / 2);
+  const halfCpm = (arr) => {
+    const c = arr.reduce((s, x) => s + x.chars, 0);
+    const m = arr.reduce((s, x) => s + x.ms, 0);
+    return m > 0 ? Math.round((c / m) * 60000) : 0;
+  };
+  const cpmStart = halfCpm(segs.slice(0, mid));
+  const cpmEnd = halfCpm(segs.slice(mid));
+  let trendNote = "";
+  if (cpmStart > 0 && cpmEnd > 0) {
+    const drift = Math.round(((cpmEnd - cpmStart) / cpmStart) * 100);
+    if (drift <= -35) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 ${drift}%）：追问深入后明显降速，压力面表现存疑——建议先给结论再补充论据，稳住节奏`;
+    } else if (drift <= -18) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 ${drift}%）：后半场略有放缓，多为思考加深所致，属正常范围`;
+    } else if (drift >= 35) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 +${drift}%）：明显提速，注意收尾论据的完整性，别为抢进度略过关键细节`;
+    } else if (drift >= 18) {
+      trendNote = `语速轨迹 ${cpmStart} → ${cpmEnd} 字/分（后半场 +${drift}%）：后半场渐入佳境，节奏更加从容`;
+    }
+  }
+  if (trendNote) notes.push(trendNote);
   return {
     hasData: true,
     chars, seconds: Math.round(ms / 100) / 10, segments: segs.length,
     cpm, pauseAvg, longPauses, filler, fillerRate, notes,
     cpmLevel: cpm > 320 ? "快" : cpm < 140 ? "慢" : "适中",
+    cpmStart, cpmEnd, trendNote,
   };
 }
 
@@ -420,6 +444,9 @@ function rhythmCard(sum) {
         ${cell(sum.longPauses + " 次", "2 秒以上停顿")}
         ${cell(sum.fillerRate + "‰", "口头禅密度")}
       </div>
+      ${sum.cpmStart > 0 && sum.cpmEnd > 0 && Math.abs(sum.cpmEnd - sum.cpmStart) >= 15
+        ? `<div class="rhythm-trend"><span class="rt-label">语速轨迹</span><span class="rt-track"><i style="width:${Math.max(4, Math.min(100, Math.round((sum.cpmStart / Math.max(sum.cpmStart, sum.cpmEnd)) * 100)))}%"></i></span><span class="rt-val">${sum.cpmStart}</span><span class="rt-arrow">→</span><span class="rt-track"><i style="width:${Math.max(4, Math.min(100, Math.round((sum.cpmEnd / Math.max(sum.cpmStart, sum.cpmEnd)) * 100)))}%"></i></span><span class="rt-val">${sum.cpmEnd} 字/分</span></div>`
+        : ""}
       <ul class="rhythm-notes">${sum.notes.map((n) => `<li>${escHtml(n)}</li>`).join("")}</ul>
       <p class="hint" style="margin-bottom:0">共 ${sum.segments} 段语音、${sum.chars} 字、约 ${sum.seconds} 秒说话时长；时间戳由浏览器语音识别在本地产生，音频不上传。</p>
     </div>`;

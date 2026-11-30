@@ -581,14 +581,32 @@ async function renderReport(force) {
     const history = store.get("fm_history", []);
     const last = history[history.length - 1];
     if (!last || last.total !== total || last.turns !== session.turns.length) {
-      history.push({ date: new Date().toLocaleDateString("zh-CN"), total, turns: session.turns.length });
+      /* v89：落盘五维分数（不只总分）——供下次面试「长程记忆」定位薄弱维度加压追问 */
+      const dimsSnap = {};
+      (dims || []).forEach((d) => { if (d && d.key) dimsSnap[d.key] = d.score; });
+      history.push({ date: new Date().toLocaleDateString("zh-CN"), total, turns: session.turns.length, dims: dimsSnap });
       store.set("fm_history", history.slice(-8), true);
     }
   }
   const history = store.get("fm_history", []);
+  /* v89：长程记忆成长追踪——薄弱维度上场次 vs 本场对比 */
+  const dimHist = history.filter((h) => h && h.dims);
+  let growthLine = "";
+  if (dimHist.length >= 2) {
+    const prev = dimHist[dimHist.length - 2].dims, cur = dimHist[dimHist.length - 1].dims;
+    const NAMES = { depth: "内容深度", logic: "结构逻辑", expression: "语言表达", fit: "岗位匹配", stress: "抗压表现" };
+    let wk = null;
+    for (const k of Object.keys(NAMES)) {
+      if (typeof prev[k] === "number" && typeof cur[k] === "number" && (!wk || prev[k] < prev[wk])) wk = k;
+    }
+    if (wk) {
+      const d = cur[wk] - prev[wk];
+      growthLine = `<p class="hint" style="margin:4px 0 0">🧠 长程记忆：上次薄弱的「${NAMES[wk]}」${prev[wk]} → ${cur[wk]} 分（${d > 0 ? "+" : ""}${d}）${d > 0 ? "——上一场的追问加压有反馈，继续保持" : "——本场已加大该方向追问力度，下次对比效果"}</p>`;
+    }
+  }
   $("history-box").innerHTML = history.length >= 2
     ? `<div style="display:grid;place-items:center">${historySVG(history)}</div>
-       <p class="hint" style="text-align:center">共 ${history.length} 次模拟记录：${history.map(h => h.total).join(" → ")}</p>`
+       <p class="hint" style="text-align:center">共 ${history.length} 次模拟记录：${history.map(h => h.total).join(" → ")}</p>${growthLine}`
     : `<p class="hint">已完成 1 次模拟。再完成一次面试（可换模式），即可查看进步曲线对比。</p>`;
 
   // v10：总分旁显示「较上次」变化（历史最后一条为本次，倒数第二条为上次）

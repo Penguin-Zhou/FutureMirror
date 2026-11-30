@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-30T04:23:47.742Z",
+  "questions": 50,
+  "kbDocs": 40,
+  "bm25Only": {
+    "recallAt1": 0.94,
+    "recallAt3": 1,
+    "recallAt5": 1,
+    "mrr": 0.97
+  },
+  "bm25PlusHashVec": {
+    "recallAt1": 0.96,
+    "recallAt3": 1,
+    "recallAt5": 1,
+    "mrr": 0.98
+  },
+  "bm25PlusMinilm": {
+    "recallAt1": 0.96,
+    "recallAt3": 1,
+    "recallAt5": 1,
+    "mrr": 0.98,
+    "model": "Xenova/all-MiniLM-L6-v2 (quantized, 384d)",
+    "note": "与生产同链路：40 条文档向量预计算 + hybridRetrieveAsync + rerank"
+  },
+  "hybridMissTop5": []
+}
