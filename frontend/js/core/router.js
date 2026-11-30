@@ -155,7 +155,7 @@ const APP_PAGE_TITLES = {
   report: "评估报告",
   profile: "个人中心",
   jobs: "求职管理",
-  quiz: "题库小测",
+  quiz: "知识库",
   plan: "学习计划",
   gateway: "模型接入",
 };

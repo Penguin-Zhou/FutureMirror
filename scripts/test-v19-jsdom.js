@@ -71,22 +71,22 @@ function runTests() {
   /* ============ A. 路由与结构 ============ */
   console.log("\n-- A. 路由与结构 --");
   ok(window.eval("APP_PAGES.includes('quiz')"), "路由表含 quiz");
-  ok(window.eval("APP_PAGE_TITLES.quiz") === "题库小测", "quiz 有中文标题");
+  ok(window.eval("APP_PAGE_TITLES.quiz") === "知识库", "quiz 有中文标题（v88 起更名知识库）");
   ok(document.querySelectorAll('.sb-item[data-nav="quiz"]').length === 1, "侧栏含题库小测入口");
   ok(document.querySelectorAll('.tabbar-item[data-nav="quiz"]').length === 1, "底栏含题库入口");
   ok(!!document.querySelector('.app-page[data-page="quiz"] .page-header'), "题库页有 page-header");
   ok(
-    document.querySelectorAll('.app-page[data-page="quiz"] .quiz-tab').length === 5,
-    "题库页含 5 个子页签（v20 新增错题本/收藏夹）"
+    document.querySelectorAll('.app-page[data-page="quiz"] .quiz-tab').length === 7,
+    "题库页含 7 个子页签（v20 错题本/收藏夹 + v88 知识库）"
   );
-  ok(document.querySelectorAll('.app-page[data-page="quiz"] .quiz-pane').length === 5, "题库页含 5 个面板容器");
+  ok(document.querySelectorAll('.app-page[data-page="quiz"] .quiz-pane').length === 7, "题库页含 7 个面板容器");
   ok(!!document.getElementById("vip-pill"), "顶栏含 VIP 徽章元素");
   ok(document.getElementById("vip-pill").hidden === true, "未登录/非 VIP 时徽章隐藏");
 
   /* 题库数据层 */
   console.log("\n-- B. 题库数据 --");
   ok(window.eval("QUIZ_CATS.length") === 5, "题库分 5 个分类");
-  ok(window.eval("QUIZ_BANK.length") === 24, "题库共 24 题");
+  ok(window.eval("QUIZ_BANK.length") === 60, "题库共 60 题");
   ok(
     window.eval("QUIZ_CATS.filter(c => c.vip).map(c => c.id).join(',')") === "os,algo,star",
     "VIP 分类为 os/algo/star"
@@ -96,9 +96,9 @@ function runTests() {
     "每题 4 个选项 + 合法答案 + 解析"
   );
   ok(
-    window.eval("QUIZ_BANK.filter(q => q.cat === 'sql').length") === 6 &&
-      window.eval("QUIZ_BANK.filter(q => q.cat === 'network').length") === 6,
-    "SQL / 网络各 6 题（免费）"
+    window.eval("QUIZ_BANK.filter(q => q.cat === 'sql').length") === 14 &&
+      window.eval("QUIZ_BANK.filter(q => q.cat === 'network').length") === 14,
+    "SQL / 网络各 14 题（免费）"
   );
   ok(
     window.eval("QUIZ_LEN") === 5 && window.eval("QUIZ_PER_Q") === 60 && window.eval("QUIZ_DAILY_FREE") === 1,
@@ -109,7 +109,7 @@ function runTests() {
   window.location.hash = "#/quiz";
   setTimeout(() => {
     ok(document.querySelector('.app-page[data-page="quiz"]').classList.contains("active"), "quiz 页激活");
-    ok(document.getElementById("bc-current").textContent === "题库小测", "面包屑显示题库小测");
+    ok(document.getElementById("bc-current").textContent === "知识库", "面包屑显示知识库");
     ok(document.querySelectorAll("#quiz-pane-learn .quiz-cat").length === 5, "学习面板渲染 5 个分类卡");
     ok(document.querySelectorAll("#quiz-pane-learn .quiz-cat-lock").length === 3, "非 VIP 时 3 个 VIP 分类上锁");
     ok(document.querySelector("#quiz-pane-learn").textContent.includes("SQL 数据库"), "分类卡显示 SQL 数据库");
@@ -117,9 +117,9 @@ function runTests() {
     /* 免费分类可进入 */
     window.eval("showQuizCat('sql')");
     ok(window.eval("quizLearnCat") === "sql", "点击免费分类进入学习");
-    ok(document.querySelectorAll("#quiz-pane-learn .learn-item").length === 6, "SQL 学习列表 6 题");
-    ok(document.querySelectorAll("#quiz-pane-learn .learn-opt.correct").length === 6, "每题标注正确答案");
-    ok(document.querySelectorAll("#quiz-pane-learn .learn-explain").length === 6, "每题附解析");
+    ok(document.querySelectorAll("#quiz-pane-learn .learn-item").length === 14, "SQL 学习列表 14 题");
+    ok(document.querySelectorAll("#quiz-pane-learn .learn-opt.correct").length === 14, "每题标注正确答案");
+    ok(document.querySelectorAll("#quiz-pane-learn .learn-explain").length === 14, "每题附解析");
 
     /* VIP 分类被拦截 */
     window.eval("showQuizCat('os')");
@@ -235,16 +235,16 @@ function runTests() {
       ok(document.querySelectorAll("#quiz-pane-learn .quiz-cat-lock").length === 0, "VIP 后所有分类解锁");
       window.eval("showQuizCat('os')");
       ok(
-        window.eval("quizLearnCat") === "os" && document.querySelectorAll("#quiz-pane-learn .learn-item").length === 4,
-        "VIP 可学习操作系统分类（4 题）"
+        window.eval("quizLearnCat") === "os" && document.querySelectorAll("#quiz-pane-learn .learn-item").length === 11,
+        "VIP 可学习操作系统分类（11 题）"
       );
 
       window.eval("switchQuizTab('exam')");
       ok(!document.querySelector("#quiz-pane-exam .quiz-daily-note"), "VIP 不再显示每日次数提示");
       window.eval("startQuiz('algo')");
       ok(
-        window.eval("quizState.running") === true && window.eval("quizState.list.length") === 4,
-        "VIP 可小测算法分类（4 题）"
+        window.eval("quizState.running") === true && window.eval("quizState.list.length") === 5,
+        "VIP 可小测算法分类（限时模考按 QUIZ_LEN=5 出题）"
       );
       window.eval("startQuiz('mix')");
       ok(window.eval("quizState.running") === true, "VIP 不受每日次数限制（可再次开始）");

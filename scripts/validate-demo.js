@@ -45,6 +45,15 @@ const runtimeCreated = [
   "mqa-input", // 对话式匹配增强的输入框（renderMatchQa 注入）
   "js-advice-stream", // 求职信息 AI 建议的流式输出容器
   "rj-stream", // 真实岗位面试建议的流式容器（实际 id 为 rj-stream-<jobId>）
+  // v88：编程实练（renderLabEditor 注入）
+  "kb-code", // 代码编辑器
+  "kb-editor-foot", // 编辑器状态行
+  "kb-run-out", // 本地测试输出
+  "kb-ai-out", // AI 检测输出
+  "kb-ai-btn", // AI 检测按钮（busy 时禁用）
+  // v88：知识手册（renderManualPane 注入）
+  "kb-manual-search", // 手册搜索框
+  "kb-manual-empty", // 搜索空态提示
 ];
 const missing = refs.filter((r) => !ids.has(r) && !runtimeCreated.includes(r));
 console.log("主脚本引用 id:", refs.length, "| 缺失:", missing.length ? missing.join(",") : "无");

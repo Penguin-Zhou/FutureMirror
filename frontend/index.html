@@ -248,7 +248,7 @@ try {
         <div class="spec-chip"><span>LLM</span><b>GLM-4-Flash</b></div>
         <div class="spec-chip"><span>Agents</span><b>5 席圆桌</b></div>
         <div class="spec-chip"><span>Scoring</span><b>确定性引擎 + LLM 增强</b></div>
-        <div class="spec-chip"><span>Tests</span><b>jsdom 3181 ／ pytest 89</b></div>
+        <div class="spec-chip"><span>Tests</span><b>jsdom 3250 ／ pytest 97</b></div>
       </aside>
     </div>
   </section>
@@ -269,7 +269,7 @@ try {
       <span class="tk">五维可解释评分 · 证据引用原话</span><span class="tk tk-sep">✦</span>
       <span class="tk">RAG 混合检索 + 五特征重排</span><span class="tk tk-sep">✦</span>
       <span class="tk">三级降级兜底</span><span class="tk tk-sep">✦</span>
-      <span class="tk">3181 项自动化断言</span><span class="tk tk-sep">✦</span>
+      <span class="tk">3250 项自动化断言</span><span class="tk tk-sep">✦</span>
       <span class="tk">真实 LLM 流式 · GLM-4-FLASH</span><span class="tk tk-sep">✦</span>
       <span class="tk">服务端评分落库</span><span class="tk tk-sep">✦</span>
       <span class="tk">端侧 MINILM 384 维向量</span><span class="tk tk-sep">✦</span>
@@ -279,7 +279,7 @@ try {
       <span class="tk">五维可解释评分 · 证据引用原话</span><span class="tk tk-sep">✦</span>
       <span class="tk">RAG 混合检索 + 五特征重排</span><span class="tk tk-sep">✦</span>
       <span class="tk">三级降级兜底</span><span class="tk tk-sep">✦</span>
-      <span class="tk">3181 项自动化断言</span><span class="tk tk-sep">✦</span>
+      <span class="tk">3250 项自动化断言</span><span class="tk tk-sep">✦</span>
       <span class="tk">真实 LLM 流式 · GLM-4-FLASH</span><span class="tk tk-sep">✦</span>
       <span class="tk">服务端评分落库</span><span class="tk tk-sep">✦</span>
       <span class="tk">端侧 MINILM 384 维向量</span><span class="tk tk-sep">✦</span>
@@ -919,7 +919,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
         <span class="sb-icon" data-ic="plan">🗓</span> 学习计划
       </a>
       <a class="sb-item" href="#/quiz" data-nav="quiz">
-        <span class="sb-icon" data-ic="quiz">📝</span> 题库小测
+        <span class="sb-icon" data-ic="quiz">📚</span> 知识库
       </a>
 
       <div class="sb-group-label">接入与设置</div>
@@ -1860,24 +1860,28 @@ curl "$BASE/api/interviews?sharecode=$SC" \
   </div>
 
   <!-- ========================================================
-       页面：题库小测（quiz）· 知识点学习 + 限时小测 + 成绩档案（v19）
+       页面：知识库（quiz）· 知识手册 + 编程实练 + 限时小测 + 成绩档案（v19/v88）
        ======================================================== -->
   <div class="app-page" data-page="quiz">
     <div class="page-header">
       <div class="page-eyebrow"><span class="pe-no">09</span>训练与评估</div>
-      <h2><span class="ph-icon" data-ic="quiz">📝</span> 题库小测</h2>
-      <p>知识点学习 + 限时模考 / 顺序练习 / 章节练习三种模式，错题自动收录错题本，每日一练打卡连签，学习数据全程可视化。VIP 解锁专属分类、错题本与无限次小测。</p>
+      <h2><span class="ph-icon" data-ic="quiz">📚</span> 知识库</h2>
+      <p>计算机技术面试一站式知识库：六大主题知识手册（数据结构 / 算法 / 操作系统 / 网络 / 数据库 / JS）、内置编程题的页面内实练（本地测试 + AI 逐步检测）、以及原有知识点学习与限时模考——错题自动收录错题本，学习数据全程可视化。</p>
     </div>
 
-    <div class="quiz-tabs" role="tablist" aria-label="题库小测子页">
-      <button class="quiz-tab active" data-quiz="learn" role="tab" aria-selected="true" onclick="switchQuizTab('learn')">📖 知识点学习</button>
+    <div class="quiz-tabs" role="tablist" aria-label="知识库子页">
+      <button class="quiz-tab active" data-quiz="manual" role="tab" aria-selected="true" onclick="switchQuizTab('manual')">📚 知识手册</button>
+      <button class="quiz-tab" data-quiz="lab" role="tab" aria-selected="false" onclick="switchQuizTab('lab')">💻 编程实练</button>
+      <button class="quiz-tab" data-quiz="learn" role="tab" aria-selected="false" onclick="switchQuizTab('learn')">📖 知识点学习</button>
       <button class="quiz-tab" data-quiz="exam" role="tab" aria-selected="false" onclick="switchQuizTab('exam')">⏱ 限时小测</button>
       <button class="quiz-tab" data-quiz="stats" role="tab" aria-selected="false" onclick="switchQuizTab('stats')">📈 学习数据</button>
       <button class="quiz-tab" data-quiz="wrong" role="tab" aria-selected="false" onclick="switchQuizTab('wrong')">📕 错题本</button>
       <button class="quiz-tab" data-quiz="fav" role="tab" aria-selected="false" onclick="switchQuizTab('fav')">⭐ 收藏夹</button>
     </div>
 
-    <div class="quiz-pane" id="quiz-pane-learn"></div>
+    <div class="quiz-pane" id="quiz-pane-manual"></div>
+    <div class="quiz-pane" id="quiz-pane-lab" hidden></div>
+    <div class="quiz-pane" id="quiz-pane-learn" hidden></div>
     <div class="quiz-pane" id="quiz-pane-exam" hidden></div>
     <div class="quiz-pane" id="quiz-pane-stats" hidden></div>
     <div class="quiz-pane" id="quiz-pane-wrong" hidden></div>
@@ -2085,7 +2089,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
           <div class="material-icon">💻</div>
           <div>
             <div class="material-name">代码仓库（GitHub / Gitee Public）</div>
-            <div class="material-desc">原生 JS 前端 + FastAPI 后端的完整源码，含 README、3138 项前端断言 + 89 项后端测试</div>
+            <div class="material-desc">原生 JS 前端 + FastAPI 后端的完整源码，含 README、3250 项前端断言 + 97 项后端测试</div>
           </div>
           <span class="material-status pending" id="eval-status-repo">待填写</span>
         </div>

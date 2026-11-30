@@ -204,6 +204,55 @@ const fmApi = {
       }
     }
   },
+  /* v88：编程实练的 AI 逐步检测通道。与 assistantChat 同一套 SSE 语义：
+   * 流首 meta 帧（模型名 / 剩余额度），之后是增量文本，[DONE] 收尾。
+   * problem 由调用方序列化成 JSON 字符串（题面 + 用例），服务端只做
+   * 提示词装配与限流，不理解题目内容——题目演进不用改后端。 */
+  async codeCheck(problem, code, onDelta, onMeta, signal) {
+    const res = await fetch(this.q("/api/kb/codecheck"), {
+      method: "POST",
+      signal,
+      headers: this.authHeaders(),
+      body: JSON.stringify({ problem, code, lang: "javascript" }),
+    });
+    if (res.status === 429) {
+      const wait = (res.headers && res.headers.get("Retry-After")) || "";
+      const err = new Error("检测额度已用完" + (wait ? `（${wait} 秒后可再试）` : ""));
+      err.code = "quota";
+      err.retryAfter = wait;
+      throw err;
+    }
+    if (res.status === 503) {
+      const err = new Error("后端未配置 LLM_API_KEY");
+      err.code = "no_key";
+      throw err;
+    }
+    if (!res.ok) throw new Error("后端 HTTP " + res.status);
+    if (!res.body) throw new Error("后端响应无 body");
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    for (; ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop() || "";
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t.startsWith("data:")) continue;
+        const payload = t.slice(5).trim();
+        if (payload === "[DONE]") return;
+        let json;
+        try { json = JSON.parse(payload); } catch (e) { continue; }
+        if (json.meta) { if (onMeta) onMeta(json.meta); continue; }
+        if (json.error) throw new Error("后端模型调用失败：" + (json.detail || json.error));
+        const delta = json.choices && json.choices[0] && json.choices[0].delta;
+        const piece = delta && (delta.content || delta.reasoning_content || delta.text || "");
+        if (piece) onDelta(piece);
+      }
+    }
+  },
   async login(email, pass) {
     const res = await fetch(this.q("/api/auth/login"), {
       method: "POST", headers: { "Content-Type": "application/json" },

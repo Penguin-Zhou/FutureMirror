@@ -50,8 +50,8 @@ function runTests() {
 
   /* ============ A. 结构 ============ */
   console.log("\n-- A. 结构：五页签 / AI 助手 / 模式条 --");
-  ok(document.querySelectorAll('.app-page[data-page="quiz"] .quiz-tab').length === 5, "题库页 5 个子页签");
-  ok(document.querySelectorAll('.app-page[data-page="quiz"] .quiz-pane').length === 5, "题库页 5 个面板");
+  ok(document.querySelectorAll('.app-page[data-page="quiz"] .quiz-tab').length === 7, "题库页 7 个子页签");
+  ok(document.querySelectorAll('.app-page[data-page="quiz"] .quiz-pane').length === 7, "题库页 7 个面板");
   ok(
     document.querySelectorAll('.quiz-tab[data-quiz="wrong"]').length === 1 &&
       document.querySelectorAll('.quiz-tab[data-quiz="fav"]').length === 1,
@@ -98,7 +98,7 @@ function runTests() {
 
     /* 按分类名搜索 */
     window.eval("runQuizSearch('网络')");
-    ok(document.querySelectorAll("#quiz-search-results .learn-item").length === 6, "按分类名「网络」命中 6 题");
+    ok(document.querySelectorAll("#quiz-search-results .learn-item").length === 14, "按分类名「网络」命中 14 题");
 
     /* 清除搜索 */
     window.eval("clearQuizSearch()");
@@ -114,7 +114,9 @@ function runTests() {
     ok(window.eval("quizState.running") === true && window.eval("quizState.mode") === "search", "可从搜索结果开始练习");
     ok(
       window.eval("quizState.list.length") >= 1 &&
-        window.eval("quizState.list.every(q => q.q.includes('TCP') || q.opts.some(o => o.includes('TCP')))"),
+        window.eval(
+          "quizState.list.every(q => q.q.includes('TCP') || q.opts.some(o => o.includes('TCP')) || q.explain.includes('TCP'))"
+        ),
       "搜索练习题目来自命中集"
     );
     ok(!document.getElementById("quiz-timer"), "搜索练习不限时（无计时器）");
@@ -218,9 +220,9 @@ function runTests() {
     );
     window.eval("startPractice()");
     ok(window.eval("quizState.mode") === "practice", "顺序练习模式");
-    ok(window.eval("quizState.list.length") === 24, "VIP 顺序练习覆盖全部 24 题");
+    ok(window.eval("quizState.list.length") === 60, "VIP 顺序练习覆盖全部 60 题");
     ok(
-      window.eval("quizState.list[0].id") === "sql-1" && window.eval("quizState.list[23].id") === "star-4",
+      window.eval("quizState.list[0].id") === "sql-1" && window.eval("quizState.list[59].id") === "star-10",
       "按题库原始顺序出题"
     );
     ok(!document.getElementById("quiz-timer"), "顺序练习无计时器");
@@ -231,8 +233,8 @@ function runTests() {
     window.eval("startChapter('network')");
     ok(window.eval("quizState.mode") === "chapter" && window.eval("quizState.cat") === "network", "章节练习模式");
     ok(
-      window.eval("quizState.list.length") === 6 && window.eval("quizState.list[0].id") === "net-1",
-      "章节练习覆盖该分类全部 6 题且保序"
+      window.eval("quizState.list.length") === 14 && window.eval("quizState.list[0].id") === "net-1",
+      "章节练习覆盖该分类全部 14 题且保序"
     );
     window.eval("quitQuiz()");
 

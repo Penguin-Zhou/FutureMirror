@@ -16,6 +16,223 @@ const KB = [
 ];
 
 /* ============================================================
+ * v88 · 知识手册与编程实练（题库页合并升级为「知识库」）
+ *   KB_MANUAL  ：计算机技术面试六大主题的知识条目，按主题浏览；
+ *   KB_PROBLEMS：内置编程题（JavaScript），含本地测试用例与参考实现。
+ *   两者与上面的 KB（面经检索语料）相互独立：手册走结构化浏览，
+ *   编程题在页面内直接编写与运行，AI 检测走 /api/kb/codecheck。
+ * ============================================================ */
+const KB_MANUAL = [
+  {
+    id: "ds", icon: "🧱", name: "数据结构",
+    desc: "数组、链表、栈队列、哈希表、树与堆——几乎所有算法题的地基。",
+    items: [
+      { t: "数组与链表", d: "数组连续内存、随机访问 O(1)、中间插删 O(n)；链表非连续、插删 O(1)、访问 O(n)。实际选型看读写比例：读多写少用数组，频繁插删用链表。" },
+      { t: "栈与队列", d: "栈 LIFO，典型应用：括号匹配、函数调用帧、浏览器前进后退；队列 FIFO，典型应用：BFS、任务调度。双端队列（deque）两头都能进出，可同时当栈和队列用。" },
+      { t: "哈希表", d: "键经哈希函数映射到桶，均摊 O(1) 查改。冲突解决：链地址法（拉链）与开放寻址。负载因子过高触发扩容 rehash。JS 的 Map 键可以是任意类型，Object 键只能是字符串/符号。" },
+      { t: "二叉树与堆", d: "二叉搜索树左<根<右，平衡后操作 O(log n)；完全二叉树可用数组存（i 的孩子是 2i+1、2i+2）。大顶堆根最大，适合 Top-K 与优先队列；建堆 O(n)，插入/弹出 O(log n)。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "为什么哈希表查询是 O(1) 还可能退化？", a: "哈希冲突严重或扩容瞬间会退化：极端情况所有键落同一桶退化为链表 O(n)；rehash 需要搬移全部条目造成一次性开销。工程上靠良好哈希函数、控制负载因子、渐进式 rehash（Redis 的做法）缓解。" },
+      ] },
+    ],
+  },
+  {
+    id: "algo", icon: "🧮", name: "算法思想",
+    desc: "二分、双指针、滑动窗口、DFS/BFS、动态规划——解题时先想「套路」再写代码。",
+    items: [
+      { t: "二分查找", d: "前提是有序（或答案具有单调性）。循环不变式：区间 [lo, hi) 中若答案存在必在其中；每次折半排除一半。注意边界：lo <= hi 还是 lo < hi、mid 是否 ±1，写错就死循环。" },
+      { t: "双指针与滑动窗口", d: "对撞指针处理有序数组（两数之和 II、回文判断）；快慢指针找中点、判环。滑动窗口维护「窗口内满足条件」的可变区间，右指针扩张、左指针收缩，整体 O(n)。" },
+      { t: "DFS 与 BFS", d: "DFS 走到底再回溯，省内存、适合找路径与连通性（栈/递归实现）；BFS 逐层扩散，适合无权图最短路径（队列实现）。回溯 = DFS + 撤销选择，注意剪枝。" },
+      { t: "动态规划", d: "三要素：状态定义、转移方程、初始与边界。先写暴力递归找重叠子问题，再加备忘录，最后改自底向上。常见维opt：一维（爬楼梯）、二维（编辑距离）、区间、状态压缩。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "如何判断一道题该用 DFS 还是 DP？", a: "看是否问「所有方案/路径枚举」——是则 DFS 回溯；问「最优值/方案数」且有重叠子问题——DP。数据规模也提示方向：n≤20 大概率回溯暴力，n≥10⁵ 需要 O(n log n) 以内的 DP 或贪心。" },
+      ] },
+    ],
+  },
+  {
+    id: "os", icon: "💻", name: "操作系统",
+    desc: "进程线程、内存管理、调度与死锁——后端与客户端面试的通用底座。",
+    items: [
+      { t: "进程与线程", d: "进程是资源分配单位（独立地址空间），线程是调度单位（共享进程资源）。进程切换要换页表开销大，线程切换只换寄存器与栈。通信：进程靠管道/消息队列/共享内存/Socket，线程共享内存但需要锁。" },
+      { t: "虚拟内存", d: "每个进程有独立虚拟地址空间，MMU 通过页表把虚拟页映射到物理帧，缺页时从磁盘调入。好处：隔离、按需加载、超分配。页面置换常见 LRU、Clock。" },
+      { t: "进程调度与死锁", d: "调度算法：FCFS、SJF、时间片轮转、多级反馈队列。死锁四条件：互斥、持有等待、不可剥夺、循环等待——破坏任意一个即可预防；银行家算法做避免。" },
+      { t: "IO 多路复用", d: "select/poll 每次传全量 fd 且内核遍历；epoll 用红黑树注册 fd、就绪链表回调通知，O(1) 获取就绪事件，适合海量连接。Redis、Nginx 的事件驱动都基于它。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "协程和线程的区别是什么？", a: "线程由内核调度，切换要陷入内核态；协程是用户态轻量执行单元，切换只保存寄存器上下文、成本极低，但无法利用多核（除非配合多线程调度器），且阻塞系统调用会卡住整个调度循环。Go 的 goroutine、Python 的 asyncio 都是典型实现。" },
+      ] },
+    ],
+  },
+  {
+    id: "net", icon: "🌐", name: "计算机网络",
+    desc: "TCP/UDP、握手挥手、HTTP/HTTPS、DNS——从传输层到应用层一条线。",
+    items: [
+      { t: "TCP 与 UDP", d: "TCP 面向连接、可靠（确认重传、滑动窗口、拥塞控制）、字节流；UDP 无连接、不可靠、报文保边界、开销小。选型：文件传输/网页用 TCP，直播/游戏/DNS 用 UDP。" },
+      { t: "三次握手与四次挥手", d: "握手 SYN → SYN+ACK → ACK：确认双方收发能力并同步序列号。挥手 FIN → ACK → FIN → ACK：被动方可能还有数据要发所以 ACK 先单独回。TIME_WAIT 等 2MSL 防止旧报文干扰新连接。" },
+      { t: "HTTP 与 HTTPS", d: "HTTP1.1 队头阻塞、2 多路复用、3 基于 QUDC/UDP。HTTPS = TLS 握手（非对称交换密钥）+ 对称加密通信 + 证书链校验身份。常考：为什么对称加密还要非对称——非对称慢，只用来安全地商量对称密钥。" },
+      { t: "从输入 URL 到页面展示", d: "DNS 解析（缓存逐级回源）→ TCP 握手（HTTPS 再加 TLS）→ 发送 HTTP 请求 → 服务器响应 → 浏览器解析 HTML 构建 DOM/CSSOM → 渲染树 → 布局绘制。经典综合题，每层都要能展开。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "TCP 粘包是怎么回事，怎么解决？", a: "TCP 是字节流没有消息边界，应用层读到的「一包」可能粘着多条或多条被拆开——这不是 TCP 的 bug 而是流语义。解决：定长消息、分隔符（如 \\n）、长度前缀（先读 4 字节长度再读 body），HTTP 的 Content-Length 就是长度前缀的实例。" },
+      ] },
+    ],
+  },
+  {
+    id: "db", icon: "🗄", name: "数据库与缓存",
+    desc: "索引、事务、隔离级别、SQL 优化与 Redis——后端面试的绝对高频区。",
+    items: [
+      { t: "索引为什么用 B+ 树", d: "数据只在叶子节点且叶子成链表，范围查询与排序友好；层高通常 3 层以内，千万行约 3 次磁盘 IO。相比哈希索引（不支持范围）、二叉树（太深）、B 树（非叶也存数据，扇出小）综合最优。" },
+      { t: "事务 ACID 与隔离级别", d: "原子性（undo log 回滚）、一致性（其余三者共同保证）、隔离性（锁 + MVCC）、持久性（redo log）。隔离级别：读未提交 → 读已提交 → 可重复读（MySQL 默认，MVCC+间隙锁）→ 串行化，逐级解决脏读/不可重复读/幻读。" },
+      { t: "SQL 优化思路", d: "EXPLAIN 看执行计划：type 是否全表扫描、rows 扫描量、Extra 有无 filesort/temporary。常招：命中索引最左前缀、避免函数包裹索引列、大分页改游标（where id > ? limit n）、大事务拆小。" },
+      { t: "Redis 缓存三连问", d: "穿透（查不存在的数据）：布隆过滤器/空值缓存；击穿（热点 key 过期）：互斥锁/逻辑过期；雪崩（大量 key 同时过期）：随机 TTL/多级缓存。缓存一致性常用「先更新库再删缓存」+ 延迟双删。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "Redis 为什么快？", a: "纯内存操作 + 单线程命令执行省去锁与上下文切换 + epoll 事件驱动 + 高效数据结构（SDS、跳表、压缩列表、intset）。6.0 后网络 IO 多线程化但命令执行仍是单线程，保证原子性语义。" },
+      ] },
+    ],
+  },
+  {
+    id: "js", icon: "⚙️", name: "JavaScript 与前端",
+    desc: "闭包、原型链、事件循环、异步——前端岗与全栈岗的必考区。",
+    items: [
+      { t: "作用域与闭包", d: "JS 是词法作用域：函数在定义处确定变量查找链。闭包 = 函数 + 定义时的词法环境，让内部函数持续访问外部变量（计数器、柯里化、模块模式）。代价是变量不能回收，滥用易内存泄漏。" },
+      { t: "原型与继承", d: "访问属性沿 __proto__ 链上溯到 Object.prototype；构造函数的 prototype 是实例的原型。class 是原型继承的语法糖。instanceof 沿原型链检测构造函数 prototype。" },
+      { t: "事件循环", d: "调用栈空后：先清空所有微任务（Promise.then、queueMicrotask），再取一个宏任务（setTimeout、I/O），如此循环。所以 Promise.then 总比 setTimeout(fn,0) 先执行。渲染在每轮宏任务之间按需发生。" },
+      { t: "Promise 与 async/await", d: "Promise 三态不可逆；then 返回新 Promise 形成链。async 函数返回 Promise，await 暂停当前函数把后续塞进微任务。并发用 Promise.all（全成才成）/allSettled（都落定）/race（第一个落定）。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "节流和防抖的区别与实现要点？", a: "防抖：事件停触发后延迟 n 毫秒才执行（搜索框输入），实现是每次触发清掉旧定时器；节流：n 毫秒内最多执行一次（滚动监听），实现是时间戳判断或定时器占位。都可用 {leading, trailing} 控制首末次是否执行。" },
+      ] },
+    ],
+  },
+];
+
+/* ---------- 编程实练题库：JS 实现，tests 本地可跑，solution 为参考实现源码 ---------- */
+const KB_PROBLEMS = [
+  {
+    id: "two-sum", title: "两数之和", diff: "简单", tags: ["数组", "哈希表"],
+    desc: "给定整数数组 nums 与目标值 target，返回数组中和为 target 的两个元素的下标。同一元素不能用两次，答案唯一，返回顺序任意。",
+    fn: "twoSum", starter: "function twoSum(nums, target) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[2, 7, 11, 15], 9], expect: [0, 1] },
+      { args: [[3, 2, 4], 6], expect: [1, 2] },
+      { args: [[3, 3], 6], expect: [0, 1] },
+    ],
+    hints: ["暴力是 O(n²)：对每个数再扫一遍找 target-x。", "用哈希表记录「值 → 下标」，边遍历边查 target-x 是否出现过，可降到 O(n)。", "注意先查再存，避免同一元素被用两次。"],
+    solution: "function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
+  },
+  {
+    id: "valid-parentheses", title: "有效的括号", diff: "简单", tags: ["栈", "字符串"],
+    desc: "给定只含 ()[]{} 的字符串 s，判断括号是否全部正确闭合且嵌套有序。正确返回 true，否则 false。空字符串视为有效。",
+    fn: "isValid", starter: "function isValid(s) {\n  // 请在此实现\n}",
+    tests: [
+      { args: ["()"], expect: true },
+      { args: ["()[]{}"], expect: true },
+      { args: ["(]"], expect: false },
+      { args: ["([)]"], expect: false },
+      { args: ["{[]}"], expect: true },
+    ],
+    hints: ["后出现的左括号必须先被闭合——这是典型的栈结构。", "左括号入栈；遇到右括号时，栈顶必须是它对应的左括号，否则无效。", "最后栈必须为空（还有剩余左括号也是无效的）。"],
+    solution: "function isValid(s) {\n  const pair = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const c of s) {\n    if (c === '(' || c === '[' || c === '{') stack.push(c);\n    else if (stack.pop() !== pair[c]) return false;\n  }\n  return stack.length === 0;\n}",
+  },
+  {
+    id: "binary-search", title: "二分查找", diff: "简单", tags: ["数组", "二分"],
+    desc: "给定升序数组 nums 与目标值 target，返回 target 的下标；不存在返回 -1。要求时间复杂度 O(log n)。",
+    fn: "binarySearch", starter: "function binarySearch(nums, target) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[-1, 0, 3, 5, 9, 12], 9], expect: 4 },
+      { args: [[-1, 0, 3, 5, 9, 12], 2], expect: -1 },
+      { args: [[5], 5], expect: 0 },
+      { args: [[], 1], expect: -1 },
+    ],
+    hints: ["维护闭区间 [lo, hi]，循环条件 lo <= hi。", "mid = Math.floor((lo + hi) / 2)；比 target 小则 lo = mid + 1，大则 hi = mid - 1。", "注意空数组要先返回 -1（循环条件本身能兜住，但别让 mid 计算越界）。"],
+    solution: "function binarySearch(nums, target) {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}",
+  },
+  {
+    id: "max-subarray", title: "最大子数组和", diff: "中等", tags: ["动态规划", "数组"],
+    desc: "给定整数数组 nums（含负数），找到和最大的连续子数组，返回其和。至少包含一个元素。",
+    fn: "maxSubArray", starter: "function maxSubArray(nums) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], expect: 6 },
+      { args: [[1]], expect: 1 },
+      { args: [[5, 4, -1, 7, 8]], expect: 23 },
+      { args: [[-3, -1, -2]], expect: -1 },
+    ],
+    hints: ["定义 f(i) = 以 i 结尾的最大子数组和。", "转移：f(i) = max(nums[i], f(i-1) + nums[i])——前面的累积如果是负数就弃掉。", "答案取所有 f(i) 的最大值；可以只存一个变量滚动计算（Kadane 算法）。"],
+    solution: "function maxSubArray(nums) {\n  let best = nums[0], cur = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    cur = Math.max(nums[i], cur + nums[i]);\n    best = Math.max(best, cur);\n  }\n  return best;\n}",
+  },
+  {
+    id: "climb-stairs", title: "爬楼梯", diff: "简单", tags: ["动态规划", "斐波那契"],
+    desc: "你在爬一个 n 阶楼梯，每次可以爬 1 或 2 阶，问有多少种不同的走法。n ≥ 1。",
+    fn: "climbStairs", starter: "function climbStairs(n) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [1], expect: 1 },
+      { args: [2], expect: 2 },
+      { args: [3], expect: 3 },
+      { args: [10], expect: 89 },
+    ],
+    hints: ["走到第 n 阶的最后一步，要么从 n-1 迈 1 阶，要么从 n-2 迈 2 阶。", "所以 f(n) = f(n-1) + f(n-2)——就是斐波那契数列（平移一位）。", "递归会重复计算，用两个变量滚动即可 O(n) 时间 O(1) 空间。"],
+    solution: "function climbStairs(n) {\n  let a = 1, b = 1;\n  for (let i = 2; i <= n; i++) {\n    const c = a + b;\n    a = b;\n    b = c;\n  }\n  return b;\n}",
+  },
+  {
+    id: "dedupe", title: "有序数组去重", diff: "简单", tags: ["双指针", "数组"],
+    desc: "给定升序数组 nums，原地删除重复项使每个元素只出现一次，返回去重后的长度 k（前 k 个元素为结果）。要求 O(1) 额外空间。",
+    fn: "removeDuplicates", starter: "function removeDuplicates(nums) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, 1, 2]], expect: 2 },
+      { args: [[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]], expect: 5 },
+      { args: [[7]], expect: 1 },
+    ],
+    hints: ["慢指针指向「已去重部分的末尾」，快指针向前扫描。", "当 nums[fast] !== nums[slow] 时，把它放到 slow+1 的位置并前移慢指针。", "返回去重长度 = 慢指针下标 + 1。"],
+    solution: "function removeDuplicates(nums) {\n  if (nums.length === 0) return 0;\n  let k = 1;\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] !== nums[k - 1]) {\n      nums[k] = nums[i];\n      k++;\n    }\n  }\n  return k;\n}",
+  },
+  {
+    id: "merge-sorted", title: "合并两个有序数组", diff: "简单", tags: ["双指针", "数组"],
+    desc: "nums1 前 m 个元素与 nums2 的 n 个元素各自升序（nums1 长度为 m+n，尾部留空）。原地合并使 nums1 整体升序。",
+    fn: "merge", starter: "function merge(nums1, m, nums2, n) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, 2, 3, 0, 0, 0], 3, [2, 5, 6], 3], expect: [1, 2, 2, 3, 5, 6] },
+      { args: [[1], 1, [], 0], expect: [1] },
+      { args: [[0], 0, [1], 1], expect: [1] },
+    ],
+    hints: ["从后往前比较，把较大的放 nums1 末尾，就不会覆盖还没处理的元素。", "三个指针：i 指向 nums1 有效尾部、j 指向 nums2 尾部、k 指向 nums1 物理尾部。", "循环条件是 j >= 0；j 先耗尽时剩下的 nums1 前缀本来就在正确位置。"],
+    solution: "function merge(nums1, m, nums2, n) {\n  let i = m - 1, j = n - 1, k = m + n - 1;\n  while (j >= 0) {\n    if (i >= 0 && nums1[i] > nums2[j]) nums1[k--] = nums1[i--];\n    else nums1[k--] = nums2[j--];\n  }\n  return nums1;\n}",
+  },
+  {
+    id: "flatten", title: "数组扁平化", diff: "中等", tags: ["递归", "数组"],
+    desc: "把可能嵌套任意层的数组拍平成一维。不使用 Array.prototype.flat。",
+    fn: "flatten", starter: "function flatten(arr) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, [2, [3, [4]], 5]]], expect: [1, 2, 3, 4, 5] },
+      { args: [[]], expect: [] },
+      { args: [[1, [2], 3]], expect: [1, 2, 3] },
+    ],
+    hints: ["遍历每个元素：是数组就递归拍平后逐个放入结果，否则直接放入。", "递归深度即嵌套深度，任意层嵌套自然由递归兜住。", "也可以用栈 + 迭代避免深嵌套爆栈，面试可以主动提。"],
+    solution: "function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) out.push(...flatten(x));\n    else out.push(x);\n  }\n  return out;\n}",
+  },
+  {
+    id: "chunk", title: "数组分块", diff: "简单", tags: ["数组", "实现"],
+    desc: "把数组按 size 切成若干子数组，最后一块可以不满。size 为正整数。",
+    fn: "chunk", starter: "function chunk(arr, size) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, 2, 3, 4, 5], 2], expect: [[1, 2], [3, 4], [5]] },
+      { args: [[1, 2, 3], 5], expect: [[1, 2, 3]] },
+      { args: [[], 3], expect: [] },
+    ],
+    hints: ["以步长 size 跳着截取：for (let i = 0; i < arr.length; i += size)。", "每轮取 arr.slice(i, i + size)，slice 越界自动截断，最后一块不满是自然结果。", "注意空数组要返回 []，循环条件天然满足。"],
+    solution: "function chunk(arr, size) {\n  const out = [];\n  for (let i = 0; i < arr.length; i += size) {\n    out.push(arr.slice(i, i + size));\n  }\n  return out;\n}",
+  },
+  {
+    id: "longest-prefix", title: "最长公共前缀", diff: "简单", tags: ["字符串", "数组"],
+    desc: "查找字符串数组中的最长公共前缀，不存在公共前缀返回空字符串。",
+    fn: "longestCommonPrefix", starter: "function longestCommonPrefix(strs) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [["flower", "flow", "flight"]], expect: "fl" },
+      { args: [["dog", "racecar", "car"]], expect: "" },
+      { args: [["abc"]], expect: "abc" },
+    ],
+    hints: ["以第一个字符串为候选前缀，逐个与其他串对比收缩。", "也可以按列比较：第 i 列所有串字符相同才能把前缀延长一位。", "空数组直接返回 \"\"；某个串是空串时前缀必为 \"\"。"],
+    solution: "function longestCommonPrefix(strs) {\n  if (!strs.length) return \"\";\n  let p = strs[0];\n  for (let i = 1; i < strs.length; i++) {\n    while (!strs[i].startsWith(p)) p = p.slice(0, p.length - 1);\n  }\n  return p;\n}",
+  },
+];
+
+/* ============================================================
  * v10 · 面经知识库扩充（8 → 40）
  * ============================================================ */
 KB.push(

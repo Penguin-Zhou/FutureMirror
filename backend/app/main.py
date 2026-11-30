@@ -29,7 +29,8 @@ from .llm import LLM_MODEL, llm_ready, sse_response                    # noqa: E
 from .asr import ASR_MODEL, asr_ready, transcribe_audio                # noqa: E402
 from .scoring import score_session                                     # noqa: E402
 from .enrich import enrich_report                                       # noqa: E402
-from . import assistant as assistant_mod, kbsearch                      # noqa: E402
+from . import (assistant as assistant_mod, kbsearch,                # noqa: E402
+               codecheck as codecheck_mod)                          # noqa: E402
 
 def _resolve_secret_key() -> str:
     """JWT 签名密钥。
@@ -335,6 +336,52 @@ def assistant_chat(body: AssistantIn, request: Request,
     }
     return sse_response(assistant_mod.build_messages(q, hits, body.history),
                         temperature=0.5, meta=meta)
+
+
+# ---------------- 编程实练 · AI 逐步检测（v88） ----------------
+class CodeCheckIn(BaseModel):
+    """前端序列化的题面 JSON 原样透传（服务端不解析题目结构）。"""
+    problem: str = Field(min_length=1, max_length=4000)
+    code: str = Field(min_length=1, max_length=8000)
+    lang: str = "javascript"
+
+
+@app.post("/api/kb/codecheck")
+def kb_codecheck(body: CodeCheckIn, request: Request,
+                 user: User | None = Depends(optional_user)):
+    """编程实练的 AI 逐步检测。
+
+    与 /api/assistant/chat 同一套骨架：检索无、限流独立（单次成本更高）、
+    SSE 流式返回，访客可用（额度更小）。题目内容由前端数据层演进，
+    这里只做提示词装配、长度闸门与限流——三类服务端才守得住的约束。
+    """
+    code = body.code.strip()
+    problem = body.problem.strip()
+    if not code:
+        raise HTTPException(400, "代码不能为空")
+    if not problem:
+        raise HTTPException(400, "题目信息不能为空")
+    if not llm_ready():
+        raise HTTPException(503, "服务端未配置 LLM_API_KEY，请先使用本地测试")
+
+    limiter = codecheck_mod.user_limiter if user is not None else codecheck_mod.anon_limiter
+    ok, info = limiter.check(codecheck_mod.client_key(request, user))
+    if not ok:
+        scope = "每分钟" if info.get("scope") == "minute" else "今日"
+        raise HTTPException(
+            429,
+            f"检测额度已用完（{scope}上限 {info['limit']} 次），请 {info['retry_after']} 秒后再试",
+            headers={"Retry-After": str(info["retry_after"])},
+        )
+
+    meta = {
+        "mode": "codecheck",
+        "model": LLM_MODEL,
+        "logged_in": user is not None,
+        "quota": info,
+    }
+    return sse_response(codecheck_mod.build_messages(problem, code, body.lang),
+                        temperature=0.2, meta=meta)
 
 
 # ---------------- 面试会话持久化 ----------------

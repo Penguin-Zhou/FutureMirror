@@ -6665,6 +6665,174 @@ html[data-boot="slow"]::before { content: "载入较慢 · 可刷新页面，或
 .hero-rotator .hr-prefix { color: var(--brand); }
 .eyebrow { margin-top: 6px; }
 .hero-sub { margin-top: 16px; }
+
+/* ============================================================
+ * ⑩ 知识库（v88）：知识手册 + 编程实练
+ * 规矩不变：零投影、全直角、hover 只动描边。
+ * ============================================================ */
+.kb-manual-meta {
+  align-self: center;
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.kb-manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.kb-topic-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.kb-topic-head:hover { background: var(--hover, rgba(0,0,0,.03)); }
+.kb-topic-icon { font-size: 22px; }
+.kb-topic-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kb-topic-name { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--ink); }
+.kb-topic-desc { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.kb-topic-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kb-topic-arrow { font-size: 12px; color: var(--muted); }
+.kb-topic-items { padding: 0 16px 14px; border-top: 1px solid var(--line); }
+.kb-item { border-bottom: 1px solid var(--line); }
+.kb-item:last-child { border-bottom: 0; }
+.kb-item summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  list-style: none;
+  position: relative;
+  padding-left: 18px;
+}
+.kb-item summary::before { content: "›"; position: absolute; left: 2px; color: var(--muted); }
+.kb-item[open] summary::before { content: "⌄"; }
+.kb-item-body { padding: 0 0 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.kb-item-d { margin: 0; font-size: 13px; line-height: 1.8; color: var(--ink-soft, var(--ink)); }
+.kb-qa { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--hover, rgba(0,0,0,.03)); display: flex; flex-direction: column; gap: 6px; }
+.kb-qa-q { font-size: 13px; font-weight: 700; color: var(--ink); }
+.kb-qa-a { font-size: 13px; line-height: 1.8; color: var(--ink-soft, var(--ink)); }
+.kb-empty { padding: 28px; text-align: center; color: var(--muted); font-family: var(--serif); }
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.lab-problem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+}
+.lab-problem:hover { border-color: var(--ink); }
+.lab-problem.done { border-color: var(--accent); }
+.lab-no { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--muted); }
+.lab-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lab-title { font-weight: 700; font-size: 14px; }
+.lab-check { color: var(--accent); font-size: 12px; font-weight: 700; }
+.lab-tags { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--muted); }
+.lab-diff {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.lab-diff.d-easy { color: var(--ok, #2c7a4b); border-color: var(--ok, #2c7a4b); }
+.lab-diff.d-mid { color: var(--warn, #a05a1c); border-color: var(--warn, #a05a1c); }
+.lab-back-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.lab-problem-card .lab-signature {
+  margin: 8px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.lab-hints { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.lab-hint { font-size: 13px; line-height: 1.7; padding: 8px 12px; border-left: 3px solid var(--line); }
+.lab-hint b { margin-right: 8px; color: var(--muted); }
+.lab-hint-btn { align-self: flex-start; }
+.lab-solution summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }
+.lab-solution pre {
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--hover, rgba(0,0,0,.03));
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.lab-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.lab-editor-wrap { border: 1px solid var(--line); background: var(--card); }
+.lab-editor {
+  display: block;
+  width: 100%;
+  min-height: 260px;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+  resize: vertical;
+  outline: none;
+  tab-size: 2;
+}
+.lab-editor:focus { outline: none; }
+.lab-editor-wrap:focus-within { border-color: var(--ink); }
+.lab-editor-foot {
+  padding: 6px 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.lab-out {
+  margin: 14px 0 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--hover, rgba(0,0,0,.03));
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.lab-out .lab-ok, .lab-ok { color: var(--ok, #2c7a4b); font-weight: 700; }
+.lab-out .lab-err, .lab-err { color: var(--danger, var(--accent)); font-weight: 700; }
+.lab-out.lab-ai { min-height: 60px; }
+.lab-out.lab-local { border-style: dashed; }
+
+@media (max-width: 720px) {
+  .kb-manual-grid, .lab-grid { grid-template-columns: 1fr; }
+  .kb-manual-meta { display: none; }
+  .lab-editor { min-height: 200px; }
+}
 /* ============================================================
  * v58 · 落地页视觉层（参考 mimo.mi.com 的版式语言重建）
  * ------------------------------------------------------------
@@ -11523,7 +11691,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
         <span class="sb-icon" data-ic="plan">🗓</span> 学习计划
       </a>
       <a class="sb-item" href="#/quiz" data-nav="quiz">
-        <span class="sb-icon" data-ic="quiz">📝</span> 题库小测
+        <span class="sb-icon" data-ic="quiz">📚</span> 知识库
       </a>
 
       <div class="sb-group-label">接入与设置</div>
@@ -12464,24 +12632,28 @@ curl "$BASE/api/interviews?sharecode=$SC" \
   </div>
 
   <!-- ========================================================
-       页面：题库小测（quiz）· 知识点学习 + 限时小测 + 成绩档案（v19）
+       页面：知识库（quiz）· 知识手册 + 编程实练 + 限时小测 + 成绩档案（v19/v88）
        ======================================================== -->
   <div class="app-page" data-page="quiz">
     <div class="page-header">
       <div class="page-eyebrow"><span class="pe-no">09</span>训练与评估</div>
-      <h2><span class="ph-icon" data-ic="quiz">📝</span> 题库小测</h2>
-      <p>知识点学习 + 限时模考 / 顺序练习 / 章节练习三种模式，错题自动收录错题本，每日一练打卡连签，学习数据全程可视化。VIP 解锁专属分类、错题本与无限次小测。</p>
+      <h2><span class="ph-icon" data-ic="quiz">📚</span> 知识库</h2>
+      <p>计算机技术面试一站式知识库：六大主题知识手册（数据结构 / 算法 / 操作系统 / 网络 / 数据库 / JS）、内置编程题的页面内实练（本地测试 + AI 逐步检测）、以及原有知识点学习与限时模考——错题自动收录错题本，学习数据全程可视化。</p>
     </div>
 
-    <div class="quiz-tabs" role="tablist" aria-label="题库小测子页">
-      <button class="quiz-tab active" data-quiz="learn" role="tab" aria-selected="true" onclick="switchQuizTab('learn')">📖 知识点学习</button>
+    <div class="quiz-tabs" role="tablist" aria-label="知识库子页">
+      <button class="quiz-tab active" data-quiz="manual" role="tab" aria-selected="true" onclick="switchQuizTab('manual')">📚 知识手册</button>
+      <button class="quiz-tab" data-quiz="lab" role="tab" aria-selected="false" onclick="switchQuizTab('lab')">💻 编程实练</button>
+      <button class="quiz-tab" data-quiz="learn" role="tab" aria-selected="false" onclick="switchQuizTab('learn')">📖 知识点学习</button>
       <button class="quiz-tab" data-quiz="exam" role="tab" aria-selected="false" onclick="switchQuizTab('exam')">⏱ 限时小测</button>
       <button class="quiz-tab" data-quiz="stats" role="tab" aria-selected="false" onclick="switchQuizTab('stats')">📈 学习数据</button>
       <button class="quiz-tab" data-quiz="wrong" role="tab" aria-selected="false" onclick="switchQuizTab('wrong')">📕 错题本</button>
       <button class="quiz-tab" data-quiz="fav" role="tab" aria-selected="false" onclick="switchQuizTab('fav')">⭐ 收藏夹</button>
     </div>
 
-    <div class="quiz-pane" id="quiz-pane-learn"></div>
+    <div class="quiz-pane" id="quiz-pane-manual"></div>
+    <div class="quiz-pane" id="quiz-pane-lab" hidden></div>
+    <div class="quiz-pane" id="quiz-pane-learn" hidden></div>
     <div class="quiz-pane" id="quiz-pane-exam" hidden></div>
     <div class="quiz-pane" id="quiz-pane-stats" hidden></div>
     <div class="quiz-pane" id="quiz-pane-wrong" hidden></div>
@@ -13197,7 +13369,7 @@ const APP_PAGE_TITLES = {
   report: "评估报告",
   profile: "个人中心",
   jobs: "求职管理",
-  quiz: "题库小测",
+  quiz: "知识库",
   plan: "学习计划",
   gateway: "模型接入",
 };
@@ -16616,6 +16788,223 @@ const KB = [
   { title: "算法岗面试常见流程（合成面经）", source: "合成面经·算法工程师（示例）", tags: ["算法","机器学习","八股"], content: "算法岗一面重基础：过拟合与正则化、梯度消失与解决、LR 与 SVM 区别；二面重项目：特征工程思路、模型上线与 AB 实验；手撕代码以数据预处理为主。" },
   { title: "产品经理群面与单面要点（合成面经）", source: "合成面经·产品经理（示例）", tags: ["产品","群面","案例分析"], content: "产品群面考察结构化表达与推动共识的能力；单面常考需求优先级判断、数据异动分析、AB 实验设计；建议准备 2 个完整的从 0 到 1 案例，用数据讲结果。" },
   { title: "无实习经历如何包装课程项目（合成题库）", source: "合成题库·STAR（示例）", tags: ["STAR","课程项目","简历"], content: "课程项目同样适用 STAR：把课程要求转化为任务目标，把技术选型转化为 Action 中的决策对比，把课程评分转化为可量化结果；强调你在团队中的角色与协作冲突的处理。" },
+];
+
+/* ============================================================
+ * v88 · 知识手册与编程实练（题库页合并升级为「知识库」）
+ *   KB_MANUAL  ：计算机技术面试六大主题的知识条目，按主题浏览；
+ *   KB_PROBLEMS：内置编程题（JavaScript），含本地测试用例与参考实现。
+ *   两者与上面的 KB（面经检索语料）相互独立：手册走结构化浏览，
+ *   编程题在页面内直接编写与运行，AI 检测走 /api/kb/codecheck。
+ * ============================================================ */
+const KB_MANUAL = [
+  {
+    id: "ds", icon: "🧱", name: "数据结构",
+    desc: "数组、链表、栈队列、哈希表、树与堆——几乎所有算法题的地基。",
+    items: [
+      { t: "数组与链表", d: "数组连续内存、随机访问 O(1)、中间插删 O(n)；链表非连续、插删 O(1)、访问 O(n)。实际选型看读写比例：读多写少用数组，频繁插删用链表。" },
+      { t: "栈与队列", d: "栈 LIFO，典型应用：括号匹配、函数调用帧、浏览器前进后退；队列 FIFO，典型应用：BFS、任务调度。双端队列（deque）两头都能进出，可同时当栈和队列用。" },
+      { t: "哈希表", d: "键经哈希函数映射到桶，均摊 O(1) 查改。冲突解决：链地址法（拉链）与开放寻址。负载因子过高触发扩容 rehash。JS 的 Map 键可以是任意类型，Object 键只能是字符串/符号。" },
+      { t: "二叉树与堆", d: "二叉搜索树左<根<右，平衡后操作 O(log n)；完全二叉树可用数组存（i 的孩子是 2i+1、2i+2）。大顶堆根最大，适合 Top-K 与优先队列；建堆 O(n)，插入/弹出 O(log n)。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "为什么哈希表查询是 O(1) 还可能退化？", a: "哈希冲突严重或扩容瞬间会退化：极端情况所有键落同一桶退化为链表 O(n)；rehash 需要搬移全部条目造成一次性开销。工程上靠良好哈希函数、控制负载因子、渐进式 rehash（Redis 的做法）缓解。" },
+      ] },
+    ],
+  },
+  {
+    id: "algo", icon: "🧮", name: "算法思想",
+    desc: "二分、双指针、滑动窗口、DFS/BFS、动态规划——解题时先想「套路」再写代码。",
+    items: [
+      { t: "二分查找", d: "前提是有序（或答案具有单调性）。循环不变式：区间 [lo, hi) 中若答案存在必在其中；每次折半排除一半。注意边界：lo <= hi 还是 lo < hi、mid 是否 ±1，写错就死循环。" },
+      { t: "双指针与滑动窗口", d: "对撞指针处理有序数组（两数之和 II、回文判断）；快慢指针找中点、判环。滑动窗口维护「窗口内满足条件」的可变区间，右指针扩张、左指针收缩，整体 O(n)。" },
+      { t: "DFS 与 BFS", d: "DFS 走到底再回溯，省内存、适合找路径与连通性（栈/递归实现）；BFS 逐层扩散，适合无权图最短路径（队列实现）。回溯 = DFS + 撤销选择，注意剪枝。" },
+      { t: "动态规划", d: "三要素：状态定义、转移方程、初始与边界。先写暴力递归找重叠子问题，再加备忘录，最后改自底向上。常见维opt：一维（爬楼梯）、二维（编辑距离）、区间、状态压缩。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "如何判断一道题该用 DFS 还是 DP？", a: "看是否问「所有方案/路径枚举」——是则 DFS 回溯；问「最优值/方案数」且有重叠子问题——DP。数据规模也提示方向：n≤20 大概率回溯暴力，n≥10⁵ 需要 O(n log n) 以内的 DP 或贪心。" },
+      ] },
+    ],
+  },
+  {
+    id: "os", icon: "💻", name: "操作系统",
+    desc: "进程线程、内存管理、调度与死锁——后端与客户端面试的通用底座。",
+    items: [
+      { t: "进程与线程", d: "进程是资源分配单位（独立地址空间），线程是调度单位（共享进程资源）。进程切换要换页表开销大，线程切换只换寄存器与栈。通信：进程靠管道/消息队列/共享内存/Socket，线程共享内存但需要锁。" },
+      { t: "虚拟内存", d: "每个进程有独立虚拟地址空间，MMU 通过页表把虚拟页映射到物理帧，缺页时从磁盘调入。好处：隔离、按需加载、超分配。页面置换常见 LRU、Clock。" },
+      { t: "进程调度与死锁", d: "调度算法：FCFS、SJF、时间片轮转、多级反馈队列。死锁四条件：互斥、持有等待、不可剥夺、循环等待——破坏任意一个即可预防；银行家算法做避免。" },
+      { t: "IO 多路复用", d: "select/poll 每次传全量 fd 且内核遍历；epoll 用红黑树注册 fd、就绪链表回调通知，O(1) 获取就绪事件，适合海量连接。Redis、Nginx 的事件驱动都基于它。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "协程和线程的区别是什么？", a: "线程由内核调度，切换要陷入内核态；协程是用户态轻量执行单元，切换只保存寄存器上下文、成本极低，但无法利用多核（除非配合多线程调度器），且阻塞系统调用会卡住整个调度循环。Go 的 goroutine、Python 的 asyncio 都是典型实现。" },
+      ] },
+    ],
+  },
+  {
+    id: "net", icon: "🌐", name: "计算机网络",
+    desc: "TCP/UDP、握手挥手、HTTP/HTTPS、DNS——从传输层到应用层一条线。",
+    items: [
+      { t: "TCP 与 UDP", d: "TCP 面向连接、可靠（确认重传、滑动窗口、拥塞控制）、字节流；UDP 无连接、不可靠、报文保边界、开销小。选型：文件传输/网页用 TCP，直播/游戏/DNS 用 UDP。" },
+      { t: "三次握手与四次挥手", d: "握手 SYN → SYN+ACK → ACK：确认双方收发能力并同步序列号。挥手 FIN → ACK → FIN → ACK：被动方可能还有数据要发所以 ACK 先单独回。TIME_WAIT 等 2MSL 防止旧报文干扰新连接。" },
+      { t: "HTTP 与 HTTPS", d: "HTTP1.1 队头阻塞、2 多路复用、3 基于 QUDC/UDP。HTTPS = TLS 握手（非对称交换密钥）+ 对称加密通信 + 证书链校验身份。常考：为什么对称加密还要非对称——非对称慢，只用来安全地商量对称密钥。" },
+      { t: "从输入 URL 到页面展示", d: "DNS 解析（缓存逐级回源）→ TCP 握手（HTTPS 再加 TLS）→ 发送 HTTP 请求 → 服务器响应 → 浏览器解析 HTML 构建 DOM/CSSOM → 渲染树 → 布局绘制。经典综合题，每层都要能展开。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "TCP 粘包是怎么回事，怎么解决？", a: "TCP 是字节流没有消息边界，应用层读到的「一包」可能粘着多条或多条被拆开——这不是 TCP 的 bug 而是流语义。解决：定长消息、分隔符（如 \\n）、长度前缀（先读 4 字节长度再读 body），HTTP 的 Content-Length 就是长度前缀的实例。" },
+      ] },
+    ],
+  },
+  {
+    id: "db", icon: "🗄", name: "数据库与缓存",
+    desc: "索引、事务、隔离级别、SQL 优化与 Redis——后端面试的绝对高频区。",
+    items: [
+      { t: "索引为什么用 B+ 树", d: "数据只在叶子节点且叶子成链表，范围查询与排序友好；层高通常 3 层以内，千万行约 3 次磁盘 IO。相比哈希索引（不支持范围）、二叉树（太深）、B 树（非叶也存数据，扇出小）综合最优。" },
+      { t: "事务 ACID 与隔离级别", d: "原子性（undo log 回滚）、一致性（其余三者共同保证）、隔离性（锁 + MVCC）、持久性（redo log）。隔离级别：读未提交 → 读已提交 → 可重复读（MySQL 默认，MVCC+间隙锁）→ 串行化，逐级解决脏读/不可重复读/幻读。" },
+      { t: "SQL 优化思路", d: "EXPLAIN 看执行计划：type 是否全表扫描、rows 扫描量、Extra 有无 filesort/temporary。常招：命中索引最左前缀、避免函数包裹索引列、大分页改游标（where id > ? limit n）、大事务拆小。" },
+      { t: "Redis 缓存三连问", d: "穿透（查不存在的数据）：布隆过滤器/空值缓存；击穿（热点 key 过期）：互斥锁/逻辑过期；雪崩（大量 key 同时过期）：随机 TTL/多级缓存。缓存一致性常用「先更新库再删缓存」+ 延迟双删。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "Redis 为什么快？", a: "纯内存操作 + 单线程命令执行省去锁与上下文切换 + epoll 事件驱动 + 高效数据结构（SDS、跳表、压缩列表、intset）。6.0 后网络 IO 多线程化但命令执行仍是单线程，保证原子性语义。" },
+      ] },
+    ],
+  },
+  {
+    id: "js", icon: "⚙️", name: "JavaScript 与前端",
+    desc: "闭包、原型链、事件循环、异步——前端岗与全栈岗的必考区。",
+    items: [
+      { t: "作用域与闭包", d: "JS 是词法作用域：函数在定义处确定变量查找链。闭包 = 函数 + 定义时的词法环境，让内部函数持续访问外部变量（计数器、柯里化、模块模式）。代价是变量不能回收，滥用易内存泄漏。" },
+      { t: "原型与继承", d: "访问属性沿 __proto__ 链上溯到 Object.prototype；构造函数的 prototype 是实例的原型。class 是原型继承的语法糖。instanceof 沿原型链检测构造函数 prototype。" },
+      { t: "事件循环", d: "调用栈空后：先清空所有微任务（Promise.then、queueMicrotask），再取一个宏任务（setTimeout、I/O），如此循环。所以 Promise.then 总比 setTimeout(fn,0) 先执行。渲染在每轮宏任务之间按需发生。" },
+      { t: "Promise 与 async/await", d: "Promise 三态不可逆；then 返回新 Promise 形成链。async 函数返回 Promise，await 暂停当前函数把后续塞进微任务。并发用 Promise.all（全成才成）/allSettled（都落定）/race（第一个落定）。" },
+      { t: "面试问答", d: "", qa: [
+        { q: "节流和防抖的区别与实现要点？", a: "防抖：事件停触发后延迟 n 毫秒才执行（搜索框输入），实现是每次触发清掉旧定时器；节流：n 毫秒内最多执行一次（滚动监听），实现是时间戳判断或定时器占位。都可用 {leading, trailing} 控制首末次是否执行。" },
+      ] },
+    ],
+  },
+];
+
+/* ---------- 编程实练题库：JS 实现，tests 本地可跑，solution 为参考实现源码 ---------- */
+const KB_PROBLEMS = [
+  {
+    id: "two-sum", title: "两数之和", diff: "简单", tags: ["数组", "哈希表"],
+    desc: "给定整数数组 nums 与目标值 target，返回数组中和为 target 的两个元素的下标。同一元素不能用两次，答案唯一，返回顺序任意。",
+    fn: "twoSum", starter: "function twoSum(nums, target) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[2, 7, 11, 15], 9], expect: [0, 1] },
+      { args: [[3, 2, 4], 6], expect: [1, 2] },
+      { args: [[3, 3], 6], expect: [0, 1] },
+    ],
+    hints: ["暴力是 O(n²)：对每个数再扫一遍找 target-x。", "用哈希表记录「值 → 下标」，边遍历边查 target-x 是否出现过，可降到 O(n)。", "注意先查再存，避免同一元素被用两次。"],
+    solution: "function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
+  },
+  {
+    id: "valid-parentheses", title: "有效的括号", diff: "简单", tags: ["栈", "字符串"],
+    desc: "给定只含 ()[]{} 的字符串 s，判断括号是否全部正确闭合且嵌套有序。正确返回 true，否则 false。空字符串视为有效。",
+    fn: "isValid", starter: "function isValid(s) {\n  // 请在此实现\n}",
+    tests: [
+      { args: ["()"], expect: true },
+      { args: ["()[]{}"], expect: true },
+      { args: ["(]"], expect: false },
+      { args: ["([)]"], expect: false },
+      { args: ["{[]}"], expect: true },
+    ],
+    hints: ["后出现的左括号必须先被闭合——这是典型的栈结构。", "左括号入栈；遇到右括号时，栈顶必须是它对应的左括号，否则无效。", "最后栈必须为空（还有剩余左括号也是无效的）。"],
+    solution: "function isValid(s) {\n  const pair = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const c of s) {\n    if (c === '(' || c === '[' || c === '{') stack.push(c);\n    else if (stack.pop() !== pair[c]) return false;\n  }\n  return stack.length === 0;\n}",
+  },
+  {
+    id: "binary-search", title: "二分查找", diff: "简单", tags: ["数组", "二分"],
+    desc: "给定升序数组 nums 与目标值 target，返回 target 的下标；不存在返回 -1。要求时间复杂度 O(log n)。",
+    fn: "binarySearch", starter: "function binarySearch(nums, target) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[-1, 0, 3, 5, 9, 12], 9], expect: 4 },
+      { args: [[-1, 0, 3, 5, 9, 12], 2], expect: -1 },
+      { args: [[5], 5], expect: 0 },
+      { args: [[], 1], expect: -1 },
+    ],
+    hints: ["维护闭区间 [lo, hi]，循环条件 lo <= hi。", "mid = Math.floor((lo + hi) / 2)；比 target 小则 lo = mid + 1，大则 hi = mid - 1。", "注意空数组要先返回 -1（循环条件本身能兜住，但别让 mid 计算越界）。"],
+    solution: "function binarySearch(nums, target) {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}",
+  },
+  {
+    id: "max-subarray", title: "最大子数组和", diff: "中等", tags: ["动态规划", "数组"],
+    desc: "给定整数数组 nums（含负数），找到和最大的连续子数组，返回其和。至少包含一个元素。",
+    fn: "maxSubArray", starter: "function maxSubArray(nums) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], expect: 6 },
+      { args: [[1]], expect: 1 },
+      { args: [[5, 4, -1, 7, 8]], expect: 23 },
+      { args: [[-3, -1, -2]], expect: -1 },
+    ],
+    hints: ["定义 f(i) = 以 i 结尾的最大子数组和。", "转移：f(i) = max(nums[i], f(i-1) + nums[i])——前面的累积如果是负数就弃掉。", "答案取所有 f(i) 的最大值；可以只存一个变量滚动计算（Kadane 算法）。"],
+    solution: "function maxSubArray(nums) {\n  let best = nums[0], cur = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    cur = Math.max(nums[i], cur + nums[i]);\n    best = Math.max(best, cur);\n  }\n  return best;\n}",
+  },
+  {
+    id: "climb-stairs", title: "爬楼梯", diff: "简单", tags: ["动态规划", "斐波那契"],
+    desc: "你在爬一个 n 阶楼梯，每次可以爬 1 或 2 阶，问有多少种不同的走法。n ≥ 1。",
+    fn: "climbStairs", starter: "function climbStairs(n) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [1], expect: 1 },
+      { args: [2], expect: 2 },
+      { args: [3], expect: 3 },
+      { args: [10], expect: 89 },
+    ],
+    hints: ["走到第 n 阶的最后一步，要么从 n-1 迈 1 阶，要么从 n-2 迈 2 阶。", "所以 f(n) = f(n-1) + f(n-2)——就是斐波那契数列（平移一位）。", "递归会重复计算，用两个变量滚动即可 O(n) 时间 O(1) 空间。"],
+    solution: "function climbStairs(n) {\n  let a = 1, b = 1;\n  for (let i = 2; i <= n; i++) {\n    const c = a + b;\n    a = b;\n    b = c;\n  }\n  return b;\n}",
+  },
+  {
+    id: "dedupe", title: "有序数组去重", diff: "简单", tags: ["双指针", "数组"],
+    desc: "给定升序数组 nums，原地删除重复项使每个元素只出现一次，返回去重后的长度 k（前 k 个元素为结果）。要求 O(1) 额外空间。",
+    fn: "removeDuplicates", starter: "function removeDuplicates(nums) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, 1, 2]], expect: 2 },
+      { args: [[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]], expect: 5 },
+      { args: [[7]], expect: 1 },
+    ],
+    hints: ["慢指针指向「已去重部分的末尾」，快指针向前扫描。", "当 nums[fast] !== nums[slow] 时，把它放到 slow+1 的位置并前移慢指针。", "返回去重长度 = 慢指针下标 + 1。"],
+    solution: "function removeDuplicates(nums) {\n  if (nums.length === 0) return 0;\n  let k = 1;\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] !== nums[k - 1]) {\n      nums[k] = nums[i];\n      k++;\n    }\n  }\n  return k;\n}",
+  },
+  {
+    id: "merge-sorted", title: "合并两个有序数组", diff: "简单", tags: ["双指针", "数组"],
+    desc: "nums1 前 m 个元素与 nums2 的 n 个元素各自升序（nums1 长度为 m+n，尾部留空）。原地合并使 nums1 整体升序。",
+    fn: "merge", starter: "function merge(nums1, m, nums2, n) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, 2, 3, 0, 0, 0], 3, [2, 5, 6], 3], expect: [1, 2, 2, 3, 5, 6] },
+      { args: [[1], 1, [], 0], expect: [1] },
+      { args: [[0], 0, [1], 1], expect: [1] },
+    ],
+    hints: ["从后往前比较，把较大的放 nums1 末尾，就不会覆盖还没处理的元素。", "三个指针：i 指向 nums1 有效尾部、j 指向 nums2 尾部、k 指向 nums1 物理尾部。", "循环条件是 j >= 0；j 先耗尽时剩下的 nums1 前缀本来就在正确位置。"],
+    solution: "function merge(nums1, m, nums2, n) {\n  let i = m - 1, j = n - 1, k = m + n - 1;\n  while (j >= 0) {\n    if (i >= 0 && nums1[i] > nums2[j]) nums1[k--] = nums1[i--];\n    else nums1[k--] = nums2[j--];\n  }\n  return nums1;\n}",
+  },
+  {
+    id: "flatten", title: "数组扁平化", diff: "中等", tags: ["递归", "数组"],
+    desc: "把可能嵌套任意层的数组拍平成一维。不使用 Array.prototype.flat。",
+    fn: "flatten", starter: "function flatten(arr) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, [2, [3, [4]], 5]]], expect: [1, 2, 3, 4, 5] },
+      { args: [[]], expect: [] },
+      { args: [[1, [2], 3]], expect: [1, 2, 3] },
+    ],
+    hints: ["遍历每个元素：是数组就递归拍平后逐个放入结果，否则直接放入。", "递归深度即嵌套深度，任意层嵌套自然由递归兜住。", "也可以用栈 + 迭代避免深嵌套爆栈，面试可以主动提。"],
+    solution: "function flatten(arr) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x)) out.push(...flatten(x));\n    else out.push(x);\n  }\n  return out;\n}",
+  },
+  {
+    id: "chunk", title: "数组分块", diff: "简单", tags: ["数组", "实现"],
+    desc: "把数组按 size 切成若干子数组，最后一块可以不满。size 为正整数。",
+    fn: "chunk", starter: "function chunk(arr, size) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [[1, 2, 3, 4, 5], 2], expect: [[1, 2], [3, 4], [5]] },
+      { args: [[1, 2, 3], 5], expect: [[1, 2, 3]] },
+      { args: [[], 3], expect: [] },
+    ],
+    hints: ["以步长 size 跳着截取：for (let i = 0; i < arr.length; i += size)。", "每轮取 arr.slice(i, i + size)，slice 越界自动截断，最后一块不满是自然结果。", "注意空数组要返回 []，循环条件天然满足。"],
+    solution: "function chunk(arr, size) {\n  const out = [];\n  for (let i = 0; i < arr.length; i += size) {\n    out.push(arr.slice(i, i + size));\n  }\n  return out;\n}",
+  },
+  {
+    id: "longest-prefix", title: "最长公共前缀", diff: "简单", tags: ["字符串", "数组"],
+    desc: "查找字符串数组中的最长公共前缀，不存在公共前缀返回空字符串。",
+    fn: "longestCommonPrefix", starter: "function longestCommonPrefix(strs) {\n  // 请在此实现\n}",
+    tests: [
+      { args: [["flower", "flow", "flight"]], expect: "fl" },
+      { args: [["dog", "racecar", "car"]], expect: "" },
+      { args: [["abc"]], expect: "abc" },
+    ],
+    hints: ["以第一个字符串为候选前缀，逐个与其他串对比收缩。", "也可以按列比较：第 i 列所有串字符相同才能把前缀延长一位。", "空数组直接返回 \"\"；某个串是空串时前缀必为 \"\"。"],
+    solution: "function longestCommonPrefix(strs) {\n  if (!strs.length) return \"\";\n  let p = strs[0];\n  for (let i = 1; i < strs.length; i++) {\n    while (!strs[i].startsWith(p)) p = p.slice(0, p.length - 1);\n  }\n  return p;\n}",
+  },
 ];
 
 /* ============================================================
@@ -20463,7 +20852,7 @@ function revealScan() {
     { group: "页面", label: "简历优化", hint: "RESUME", kw: "resume 简历 优化 改写", run: () => page("resume") },
     { group: "页面", label: "职业探索", hint: "CAREER", kw: "career 职业 探索 岗位", run: () => page("career") },
     { group: "页面", label: "评估报告", hint: "REPORT", kw: "report 报告 评分 雷达", run: () => page("report") },
-    { group: "页面", label: "题库小测", hint: "QUIZ", kw: "quiz 题库 小测 刷题", run: () => page("quiz") },
+    { group: "页面", label: "知识库", hint: "QUIZ", kw: "quiz 知识库 题库 手册 编程 小测 刷题", run: () => page("quiz") },
     { group: "页面", label: "学习计划", hint: "PLAN", kw: "plan 学习 计划 七天 路径 时间分配", run: () => page("plan") },
     { group: "页面", label: "求职管理", hint: "JOBS", kw: "jobs 求职 投递 管理", run: () => page("jobs") },
     { group: "页面", label: "个人中心", hint: "PROFILE", kw: "profile 个人 中心 头像", run: () => page("profile") },
@@ -20478,7 +20867,7 @@ function revealScan() {
   /* v28 · 命令面板 Pro：页面 id 映射 + 最近访问 + 子序列评分 + 面试上下文指令 */
   const PAGE_OF = {
     "工作台": "dashboard", "简历匹配": "match", "模拟面试": "interview", "面经问答": "rag",
-    "简历优化": "resume", "职业探索": "career", "评估报告": "report", "题库小测": "quiz",
+    "简历优化": "resume", "职业探索": "career", "评估报告": "report", "知识库": "quiz", "题库小测": "quiz",
     "学习计划": "plan", "求职管理": "jobs", "个人中心": "profile",
   };
   ACTIONS.forEach(a => { if (PAGE_OF[a.label]) a.page = PAGE_OF[a.label]; });
@@ -25494,7 +25883,448 @@ const QUIZ_BANK = [
     ans: 0,
     explain: "面试官考察自我认知与成长性。安全的答法：选非核心岗位能力的真实短板 + 具体改进措施（课程/工具/复盘机制）+ 已看到的进展。避重就轻的「伪缺点」会减分。",
   },
-];
+
+  /* ---- v88 扩充：SQL 数据库 ---- */
+  {
+    id: "sql-7", cat: "sql", level: "进阶",
+    q: "InnoDB 可重复读级别下，防止幻读主要依靠什么机制？",
+    opts: [
+      "MVCC 快照读 + 间隙锁（Next-Key Lock）锁定当前读的范围",
+      "只靠行锁锁住已存在的记录就足够",
+      "把隔离级别自动提升为串行化",
+      "依靠表级锁锁住整张表",
+    ],
+    ans: 0,
+    explain: "快照读（普通 SELECT）靠 MVCC 读历史版本避免看到新插入行；当前读（SELECT ... FOR UPDATE / UPDATE）靠间隙锁锁住索引区间阻止范围内插入，两者合称 Next-Key Lock。",
+  },
+  {
+    id: "sql-8", cat: "sql", level: "基础",
+    q: "关于 WHERE 与 HAVING 的区别，正确的是？",
+    opts: [
+      "WHERE 在分组前过滤行，HAVING 在分组后过滤聚合结果",
+      "两者可以完全互换使用",
+      "HAVING 只能过滤字符串列",
+      "WHERE 中可以使用聚合函数",
+    ],
+    ans: 0,
+    explain: "WHERE 作用于原始行，聚合函数不可用；HAVING 作用于 GROUP BY 之后的分组结果，可以引用 COUNT/SUM 等聚合值。执行顺序：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY。",
+  },
+  {
+    id: "sql-9", cat: "sql", level: "进阶",
+    q: "以下哪种写法会导致索引失效（无法走索引扫描）？",
+    opts: [
+      "WHERE DATE(create_time) = '2026-01-01'",
+      "WHERE create_time >= '2026-01-01' AND create_time < '2026-01-02'",
+      "WHERE id = 12345",
+      "WHERE name LIKE 'abc%'（name 有索引）",
+    ],
+    ans: 0,
+    explain: "对索引列套函数（DATE()、UPPER 等）会破坏索引列与查询值的对应关系，优化器只能全表扫描。等价改法是范围条件写法（选项 B）；LIKE 前缀匹配（'abc%'）可以走索引，'%abc' 则不能。",
+  },
+  {
+    id: "sql-10", cat: "sql", level: "基础",
+    q: "数据库连接池存在的核心意义是？",
+    opts: [
+      "复用已建立的连接，避免每次请求都经历 TCP 握手与认证的高开销",
+      "加密客户端与数据库之间的通信",
+      "自动备份慢查询日志",
+      "把 SQL 语句翻译成执行计划",
+    ],
+    ans: 0,
+    explain: "建立连接涉及 TCP 三次握手、TLS 协商与鉴权，通常毫秒级且消耗服务端资源。连接池维持一批长连接并复用分发，同时限制并发连接数，保护数据库不被突发流量打垮。",
+  },
+  {
+    id: "sql-11", cat: "sql", level: "进阶",
+    q: "深分页 LIMIT 1000000, 10 很慢，最有效的通用优化是？",
+    opts: [
+      "改成游标式分页：WHERE id > 上次最大id LIMIT 10，配合有序索引",
+      "给 OFFSET 加大索引",
+      "把 LIMIT 改成 TOP 关键字",
+      "去掉 ORDER BY 减少排序开销",
+    ],
+    ans: 0,
+    explain: "LIMIT n, m 需要扫描并丢弃前 n 行，越翻越慢。游标（keyset）分页用索引直接定位起点，每页代价恒定；其代价是只能顺序翻页不能跳页——产品上通常可接受。",
+  },
+  {
+    id: "sql-12", cat: "sql", level: "基础",
+    q: "联合索引 (a, b, c)，下列哪个条件组合能完整用到该索引？",
+    opts: [
+      "a = 1 AND b = 2 AND c = 3",
+      "b = 2 AND c = 3",
+      "a = 1 AND c = 3",
+      "c = 3",
+    ],
+    ans: 0,
+    explain: "联合索引按 a→b→c 排序，必须从最左列开始连续命中才能利用后续列（最左前缀原则）。选项 C 命中 a 后跳过 b，c 只能部分使用或回表过滤；B、D 完全不命中。",
+  },
+  {
+    id: "sql-13", cat: "sql", level: "进阶",
+    q: "redo log 与 binlog 的关系，说法正确的是？",
+    opts: [
+      "redo log 是 InnoDB 的物理崩溃恢复日志，binlog 是服务层的逻辑日志用于复制与归档",
+      "两者是同一份数据的两个名字",
+      "binlog 用于崩溃恢复，redo log 用于主从复制",
+      "redo log 记录 SELECT 语句",
+    ],
+    ans: 0,
+    explain: "redo log 保证崩溃时已提交事务不丢（WAL：先写日志再刷数据页）；binlog 记录逻辑变更用于主从复制与数据恢复。两阶段提交保证两者一致：redo prepare → 写 binlog → redo commit。",
+  },
+  {
+    id: "sql-14", cat: "sql", level: "基础",
+    q: "COUNT(*)、COUNT(1)、COUNT(列名) 的关系，正确的是？",
+    opts: [
+      "COUNT(*) 与 COUNT(1) 等价；COUNT(列名) 需排除该列为 NULL 的行，语义与代价都不同",
+      "COUNT(1) 永远最快，官方推荐",
+      "COUNT(*) 是最慢的，要避免使用",
+      "三者语义完全相同，没有任何区别",
+    ],
+    ans: 0,
+    explain: "InnoDB 对 COUNT(*) / COUNT(1) 有专门优化（选最小的可用索引扫描），两者等价。COUNT(列) 语义不同——不计 NULL——如果列允许 NULL，需要逐行判断，不能享受主键计数的捷径。",
+  },
+
+  /* ---- v88 扩充：计算机网络 ---- */
+  {
+    id: "net-7", cat: "network", level: "进阶",
+    q: "TCP 拥塞控制的阶段描述，正确的是？",
+    opts: [
+      "慢启动指数增长 → 到阈值后拥塞避免线性增长 → 丢包后快重传/快恢复",
+      "拥塞避免 → 慢启动 → 快恢复 → 快重传",
+      "慢启动 → 立即进入快恢复 → 拥塞避免",
+      "TCP 没有拥塞控制，只有流量控制",
+    ],
+    ans: 0,
+    explain: "慢启动 cwnd 每轮翻倍（指数），达到 ssthresh 转拥塞避免每轮 +1（线性）；超时丢包回退慢启动，收到 3 个重复 ACK 触发快重传并进入快恢复（减半而非重置）。流量控制（滑动窗口）防接收方过载，与拥塞控制互补。",
+  },
+  {
+    id: "net-8", cat: "network", level: "基础",
+    q: "HTTP 状态码 301、302、304 的含义分别是？",
+    opts: [
+      "301 永久重定向 / 302 临时重定向 / 304 协商缓存命中",
+      "301 临时重定向 / 302 永久重定向 / 304 找不到资源",
+      "301 服务器错误 / 302 网关超时 / 304 永久重定向",
+      "301 永久重定向 / 302 临时重定向 / 304 未授权",
+    ],
+    ans: 0,
+    explain: "301 告知资源永久迁移（浏览器缓存新地址，SEO 权重转移）；302 只是临时跳转；304 配合 If-None-Match / If-Modified-Since 表示资源未变，客户端直接用本地缓存。未授权是 401，服务器错误是 5xx。",
+  },
+  {
+    id: "net-9", cat: "network", level: "基础",
+    q: "DNS 标准查询主要使用哪个传输协议？为什么？",
+    opts: [
+      "UDP 53 端口——查询短小、一次往返即可，无需建连开销",
+      "TCP 53 端口——需要可靠传输",
+      "HTTP 80 端口",
+      "UDP 80 端口",
+    ],
+    ans: 0,
+    explain: "标准 DNS 查询用 UDP:53，报文小、一问一答，省去握手成本；响应超 512 字节或区域传送（zone transfer）时才用 TCP。现代扩展（DNS over TLS/HTTPS）则运行在 TCP/HTTPS 之上。",
+  },
+  {
+    id: "net-10", cat: "network", level: "进阶",
+    q: "HTTP/2 相比 HTTP/1.1 的核心改进是？",
+    opts: [
+      "二进制分帧 + 多路复用：一个 TCP 连接并行传输多个流，消除 HTTP 层队头阻塞",
+      "把传输层从 TCP 换成了 UDP",
+      "取消了请求头，全部用 URL 传参",
+      "禁止明文部署，只支持加密",
+    ],
+    ans: 0,
+    explain: "HTTP/2 把报文拆成二进制帧，多个流在同一连接上交织传输，响应不再互相阻塞（TCP 层的队头阻塞仍在，这是 HTTP/3 改用 QUIC/UDP 的动机）。HTTP/2 实际部署普遍走 TLS。",
+  },
+  {
+    id: "net-11", cat: "network", level: "基础",
+    q: "浏览器同源策略下，下列哪种行为会被跨域限制？",
+    opts: [
+      "用 fetch 读取另一个域名接口的响应内容",
+      "通过 <script src> 加载 CDN 上的 JS 文件",
+      "通过 <img src> 显示另一个域名的图片",
+      "页面跳转到另一个域名",
+    ],
+    ans: 0,
+    explain: "同源策略限制的是「读取」跨域响应：fetch/XHR 的响应体默认不可读。<script>/<img>/<link> 等资源加载不受此限（所以能用 CDN 与 JSONP），页面导航也不受限。跨域读取需要 CORS 响应头或代理。",
+  },
+  {
+    id: "net-12", cat: "network", level: "进阶",
+    q: "关于 HTTPS 握手中证书的作用，正确的是？",
+    opts: [
+      "证书由 CA 签发，把服务器公钥与域名绑定，客户端用内置的 CA 根证书验证信任链",
+      "证书用于加密后续所有通信数据本身",
+      "证书是服务器生成的自签名文件，无需第三方",
+      "证书只在浏览器和网站之间传递登录密码",
+    ],
+    ans: 0,
+    explain: "TLS 握手时服务器出示证书（公钥 + 域名 + CA 签名），客户端沿信任链逐级验证到内置根证书，防中间人伪造。通信数据用握手协商出的对称密钥加密，证书本身只负责身份认证与密钥交换。",
+  },
+  {
+    id: "net-13", cat: "network", level: "基础",
+    q: "ARP 协议的作用是？",
+    opts: [
+      "把同一局域网内的 IP 地址解析为 MAC 地址",
+      "把域名解析为 IP 地址",
+      "为主机分配 IP 地址",
+      "在路由器之间交换路由信息",
+    ],
+    ans: 0,
+    explain: "以太网帧靠 MAC 寻址，ARP 通过广播「谁持有这个 IP」获取对应 MAC 并缓存。域名解析是 DNS，地址分配是 DHCP，路由交换是 OSPF/BGP——四个协议别混淆。",
+  },
+  {
+    id: "net-14", cat: "network", level: "进阶",
+    q: "WebSocket 与 HTTP 轮询相比的核心优势是？",
+    opts: [
+      "一次握手后保持全双工长连接，服务端可主动推送，省去反复建连与冗余头开销",
+      "使用 UDP 传输所以更快",
+      "完全不受代理与防火墙影响",
+      "不需要浏览器支持，任何环境可用",
+    ],
+    ans: 0,
+    explain: "轮询每次都是完整 HTTP 请求（握手 + 头部开销），且有轮询间隔的实时性损失；WebSocket 经一次 HTTP 升级握手后转入帧协议，双向低延迟。注意它仍基于 TCP，部分代理环境需要额外配置。",
+  },
+
+  /* ---- v88 扩充：操作系统 ---- */
+  {
+    id: "os-5", cat: "os", level: "进阶",
+    q: "用户态线程切换与内核态进程切换，开销差异的根本原因是？",
+    opts: [
+      "用户态切换只保存寄存器上下文，进程切换要陷入内核并更换页表与缓存",
+      "用户态切换不需要保存任何状态",
+      "进程切换时内存数据会被清零重新加载",
+      "两者开销完全相同",
+    ],
+    ans: 0,
+    explain: "进程切换要陷入内核态、保存恢复完整上下文、切换页表导致 TLB 与 CPU 缓存大量失效，内存访问局部性都要重建；线程切换共享地址空间代价小得多；用户态协程更进一步，不陷入内核。",
+  },
+  {
+    id: "os-6", cat: "os", level: "基础",
+    q: "下列哪一项不是操作系统的基本职能？",
+    opts: [
+      "把高级语言源码编译成机器码",
+      "进程管理与调度",
+      "内存管理与地址转换",
+      "文件系统与设备管理",
+    ],
+    ans: 0,
+    explain: "编译由编译器（gcc/javac 等）完成，属于系统软件但不是 OS 的职责。OS 四大职能：处理机管理、存储管理、设备管理、文件管理，外加用户接口。",
+  },
+  {
+    id: "os-7", cat: "os", level: "进阶",
+    q: "关于零拷贝（zero-copy）技术，正确的是？",
+    opts: [
+      "sendfile/mmap 让数据不经过用户态缓冲区来回拷贝，减少 CPU 拷贝与上下文切换",
+      "零拷贝表示磁盘不参与数据读取",
+      "零拷贝指网络传输没有丢包",
+      "零拷贝必须放弃 DMA 传输",
+    ],
+    ans: 0,
+    explain: "传统读-写路径数据要「磁盘→页缓存→用户缓冲区→Socket 缓冲区→网卡」拷贝多次。sendfile 去掉中间的用户态拷贝（配合 DMA gather 可降到 2 次拷贝），Kafka、Nginx 的高吞吐都依赖它。",
+  },
+  {
+    id: "os-8", cat: "os", level: "基础",
+    q: "进程间通信（IPC）方式中，速度最快、适合大数据量共享的是？",
+    opts: [
+      "共享内存（配合信号量同步）",
+      "匿名管道",
+      "消息队列",
+      "Socket",
+    ],
+    ans: 0,
+    explain: "共享内存映射同一块物理内存，读写无需内核中转拷贝，是 IPC 中最快的方式；代价是要自己处理同步互斥（信号量/互斥锁）。管道与消息队列都要经过内核两次拷贝。",
+  },
+  {
+    id: "os-9", cat: "os", level: "进阶",
+    q: "页面置换算法 LRU 的含义与常用实现是？",
+    opts: [
+      "淘汰最久未使用的页；用哈希表 + 双向链表实现 O(1) 访问与淘汰",
+      "淘汰随机页；用数组实现",
+      "淘汰最先进入的页（那是 FIFO）",
+      "淘汰使用次数最少的页（那是 LFU）",
+    ],
+    ans: 0,
+    explain: "LRU（Least Recently Used）依据时间局部性：最近用过的页大概率还会用。哈希表定位节点、双向链表维护访问顺序，两者配合 O(1)——这也是手写 LRU 缓存的经典面试题。FIFO 淘汰最早进入者，LFU 淘汰频次最低者。",
+  },
+  {
+    id: "os-10", cat: "os", level: "基础",
+    q: "僵尸进程是如何产生的？如何清除？",
+    opts: [
+      "子进程已退出但父进程未调用 wait 回收退出状态；需让父进程 wait 或杀死父进程",
+      "子进程死循环导致；kill -9 即可清除",
+      "父进程退出后子进程残留；由 init 自动清理，无需干预",
+      "是磁盘缓存未释放导致，重启解决",
+    ],
+    ans: 0,
+    explain: "子进程退出后内核保留其退出信息等父进程读取（wait/waitpid）；父进程一直不读，子进程就变成僵尸（Z 状态），占用进程表项。kill 对僵尸无效——杀掉父进程后僵尸被 init 收养并回收。",
+  },
+  {
+    id: "os-11", cat: "os", level: "进阶",
+    q: "select、poll、epoll 三者的关系，正确的是？",
+    opts: [
+      "select/poll 每次传入全部 fd 并由内核线性扫描，epoll 注册后由就绪事件回调，活跃连接少时效率高",
+      "三者复杂度相同，只是接口不同",
+      "epoll 支持的 fd 数量比 select 更少",
+      "poll 只能用于网络 socket",
+    ],
+    ans: 0,
+    explain: "select 有 1024 fd 上限且每次全量拷贝 + O(n) 扫描；poll 去掉数量上限但仍线性扫描；epoll 把「注册」与「等待」分离，内核维护就绪链表，只返回活跃连接。海量连接但活跃率低的场景（长连接网关）epoll 优势最大。",
+  },
+
+  /* ---- v88 扩充：算法与数据结构 ---- */
+  {
+    id: "algo-5", cat: "algo", level: "基础",
+    q: "快速排序的平均时间复杂度与最坏时间复杂度分别是？",
+    opts: [
+      "平均 O(n log n)，最坏 O(n²)（如已有序且固定选首元素为基准）",
+      "平均 O(n²)，最坏 O(n log n)",
+      "平均 O(n log n)，最坏也是 O(n log n)——它是最稳定的",
+      "平均 O(n)，最坏 O(n log n)",
+    ],
+    ans: 0,
+    explain: "快排平均 O(n log n)、常数小、原地排序；当基准划分极度不平衡（正序/逆序 + 固定基准）退化 O(n²)。随机化基准或三数取中可避免；堆排序/归并提供 O(n log n) 最坏保证。",
+  },
+  {
+    id: "algo-6", cat: "algo", level: "进阶",
+    q: "判断链表是否有环，最优解法及其复杂度是？",
+    opts: [
+      "快慢指针（Floyd 判圈）：快者每次走 2 步，相遇即有环，O(n) 时间 O(1) 空间",
+      "哈希表记录访问过的节点，O(n) 时间 O(n) 空间",
+      "排序后比较相邻节点，O(n log n)",
+      "链表无法判断是否有环",
+    ],
+    ans: 0,
+    explain: "哈希法正确但费 O(n) 空间；快慢指针不需要额外空间——若有环快指针必在圈内「追上」慢指针。找到相遇点后，一指针回到头、两者同速前进，再相遇处即入环口。哈希法思路简单也要会说，快慢指针是加分项。",
+  },
+  {
+    id: "algo-7", cat: "algo", level: "基础",
+    q: "哈希表、平衡二叉搜索树、跳表按「有序遍历与范围查询支持」比较，正确的是？",
+    opts: [
+      "平衡树与跳表天然有序且支持范围查询，哈希表无序不支持",
+      "哈希表有序，平衡树无序",
+      "三者都支持有序遍历",
+      "跳表不支持范围查询",
+    ],
+    ans: 0,
+    explain: "哈希表按键散列，遍历顺序无意义且不支持范围查询；平衡树（红黑树/AVL）中序遍历即有序；跳表底层是有序链表 + 多级索引，同样支持有序与范围。Redis 的 ZSet 用跳表正是因为要按分数排序与范围取值。",
+  },
+  {
+    id: "algo-8", cat: "algo", level: "进阶",
+    q: "「无重复字符的最长子串」的标准解法是？",
+    opts: [
+      "滑动窗口：右指针扩张，遇到重复字符时左指针跳到上次出现位置之后，整体 O(n)",
+      "枚举所有子串逐一检查，O(n³)",
+      "先对字符串排序再去重计数",
+      "动态规划必须用二维数组 O(n²) 空间",
+    ],
+    ans: 0,
+    explain: "窗口 [l, r] 内无重复，用哈希表记每个字符最近下标；r 前进遇到窗口内已有字符时 l 直接跳到该字符上次出现位置 + 1，每步 O(1)，总 O(n)。这是滑动窗口套路的代表题。",
+  },
+  {
+    id: "algo-9", cat: "algo", level: "基础",
+    q: "堆排序建初始堆的时间复杂度是？",
+    opts: [
+      "O(n)——自底向上下沉，大部分节点下沉深度小",
+      "O(n log n)——每个节点都要下沉到底",
+      "O(n²)",
+      "O(log n)",
+    ],
+    ans: 0,
+    explain: "自底向上对每个非叶节点执行下沉，第 k 层节点下沉最多 h-k 层，求和收敛于 O(n)。之后每次取堆顶再调整是 O(log n)，整体排序 O(n log n)。",
+  },
+  {
+    id: "algo-10", cat: "algo", level: "进阶",
+    q: "贪心算法能得到全局最优的前提是？",
+    opts: [
+      "问题具有贪心选择性质与最优子结构，局部最优选择不会破坏后续最优解",
+      "任何问题只要先排序就能贪心",
+      "贪心总是等价于动态规划，取其一即可",
+      "贪心适用于所有最优化问题",
+    ],
+    ans: 0,
+    explain: "贪心每步取局部最优且不回退，正确性依赖可证明的结构性质（区间调度按右端点排序是经典可证案例）。DP 保留所有子问题答案，适用面更广但代价更高；DP 可解的贪心不一定可解，面试时要能举反例（如 0-1 背包）。",
+  },
+  {
+    id: "algo-11", cat: "algo", level: "基础",
+    q: "下列哪种排序是稳定的？",
+    opts: [
+      "归并排序",
+      "快速排序",
+      "堆排序",
+      "选择排序",
+    ],
+    ans: 0,
+    explain: "稳定指相等元素相对次序不变。归并合并时优先取左侧所以稳定；快排的交换会打乱相等元素、堆的调整跨距离交换、选择排序远距离交换，三者都不稳定。稳定性的实际意义：多关键字排序可以先按次关键字排再按主关键字稳定排。",
+  },
+
+  /* ---- v88 扩充：STAR 行为面 ---- */
+  {
+    id: "star-5", cat: "star", level: "基础",
+    q: "被问到「和同事发生分歧怎么办」，最合适的回答框架是？",
+    opts: [
+      "用具体案例讲：分歧事实 → 交换各自依据 → 以数据/用户价值为共同标准 → 结果与反思",
+      "强调自己从不与人分歧，团队一直很和谐",
+      "讲述对方如何被你说服的细节",
+      "回避问题，说这属于领导决策范畴",
+    ],
+    ans: 0,
+    explain: "考察协作与冲突处理能力。要点：对事不对人、展示倾听与依据交换、有客观决策标准（数据/目标）、结果导向并复盘。完美无分歧是回避，单方面压制他人暴露协作短板。",
+  },
+  {
+    id: "star-6", cat: "star", level: "进阶",
+    q: "面试官问「这个项目如果重做一次你会怎么改进」，考察的是？",
+    opts: [
+      "复盘能力与技术视野：能否诚实指出不足并给出有依据的改进方案",
+      "对新框架的熟悉程度",
+      "项目负责人的管理能力",
+      "对旧团队决策的批评意愿",
+    ],
+    ans: 0,
+    explain: "高分的回答结构：先认可当时的约束与选择合理性（不装完美），再指出 1-2 个具体改进点（技术债、架构、验证方式），说明预期收益与验证手段。诚实 + 有方案比全盘否定更体现工程成熟度。",
+  },
+  {
+    id: "star-7", cat: "star", level: "基础",
+    q: "自我介绍的最佳时长与结构通常是？",
+    opts: [
+      "1-2 分钟，按「我是谁 → 技术栈与核心项目 → 与岗位的匹配点」三段走",
+      "5 分钟以上，逐条念简历",
+      "30 秒以内只说姓名与学校",
+      "从大学第一门课讲起按时间顺序",
+    ],
+    ans: 0,
+    explain: "自我介绍的作用是给面试官一张「提问地图」：把最想被深挖的 1-2 个项目亮点放进结构里引导追问。超过 3 分钟容易变成念简历，低于 1 分钟浪费展示窗口。",
+  },
+  {
+    id: "star-8", cat: "star", level: "进阶",
+    q: "回答「为什么选择我们公司」时，最有说服力的做法是？",
+    opts: [
+      "结合公司业务/技术栈的具体事实，与自己想做的东西建立交集，双向论证",
+      "夸公司规模大、待遇好",
+      "说是海投策略，随便投的",
+      "复述公司官网首页的口号",
+    ],
+    ans: 0,
+    explain: "考察求职诚意与信息搜集能力。给出具体证据（产品、技术博客、开源项目）+ 自己的能力与兴趣如何互补，说明「你选它」也「它选你值得」。空泛的夸奖与敷衍同样减分。",
+  },
+  {
+    id: "star-9", cat: "star", level: "基础",
+    q: "被问到不会的技术问题时，最好的应对是？",
+    opts: [
+      "坦承不会，然后基于已有知识推导最可能的答案并明确标注这是推测",
+      "硬编一个听起来专业的答案",
+      "直接沉默等待下一个问题",
+      "反问面试官答案然后复述一遍",
+    ],
+    ans: 0,
+    explain: "面试也在测诚实度与思维方式：直接承认知识边界 + 展示推理过程（从已知原理外推）通常比碰运气答对更受认可。编造答案一旦被追问就崩塌，且损害整体可信度。",
+  },
+  {
+    id: "star-10", cat: "star", level: "进阶",
+    q: "谈期望薪资时，相对稳妥的策略是？",
+    opts: [
+      "先了解市场区间，给出与自身定价一致的范围并说明依据，保持可谈空间",
+      "报一个远超市场的数字试探底线",
+      "完全说「无所谓，给多少拿多少」",
+      "当面承诺愿意接受任何降价",
+    ],
+    ans: 0,
+    explain: "「无所谓」等于放弃议价权也不显诚意；离谱高价显得不了解自己。合理做法：调研同岗位区间 → 结合自身能力定位 → 给区间而非死数 → 强调价值创造而非价格底线。",
+  },];
 
 const QUIZ_LEN = 5;          /* 每轮题数 */
 const QUIZ_PER_Q = 60;       /* 每题秒数 */
@@ -25579,6 +26409,11 @@ function renderQuizPage() {
   stats.innerHTML = renderQuizStats();
   if (wrong) wrong.innerHTML = renderQuizWrongPane();
   if (fav) fav.innerHTML = renderQuizFavPane();
+  /* v88：知识手册每次重建（内容廉价）；编程实练走 ensureLabPane——
+   * 编辑器里有用户正在写的代码，绝不能随页签切换被覆盖 */
+  const manual = $("quiz-pane-manual"), lab = $("quiz-pane-lab");
+  if (manual) manual.innerHTML = renderManualPane();
+  if (lab) ensureLabPane(lab);
   /* v20：搜索状态在重渲染后恢复（输入框 value 已随 HTML 重建） */
   if (quizSearchKw) { try { runQuizSearch(); } catch (e) {} }
   // v27：全站交互层——小测得分数字滚动（reduced-motion 下静态落位）
@@ -25586,7 +26421,7 @@ function renderQuizPage() {
 }
 function switchQuizTab(tab) {
   quizTab = tab;
-  ["learn", "exam", "stats", "wrong", "fav"].forEach(t => {
+  ["manual", "lab", "learn", "exam", "stats", "wrong", "fav"].forEach(t => {
     const pane = $("quiz-pane-" + t);
     if (pane) pane.hidden = t !== tab;
     const btn = document.querySelector('.quiz-tab[data-quiz="' + t + '"]');
@@ -26343,6 +27178,321 @@ function recordAnswer(q, ok) {
   if (ok) pc.c += 1;
   d.stats = st;
   try { store.set("fm_quiz", d, true); } catch (e) {}
+}
+
+/* ---------- ⑦ 知识手册（v88 · data/kb.js 的 KB_MANUAL） ----------
+ * 计算机技术面试六大主题的结构化手册。检索不走 BM25（那是面经语料 KB 的事），
+ * 手册是「浏览型」内容：主题卡 → 条目手风琴 → 面试问答。
+ * 搜索用 DOM 过滤而非重建 HTML——输入框不打断焦点。 */
+let manualKw = "";
+let manualOpen = null;
+
+function renderManualPane() {
+  const topics = KB_MANUAL || [];
+  const doneN = topics.reduce((n, t) => n + t.items.length, 0);
+  return `
+    <div class="quiz-search-box">
+      <input type="text" id="kb-manual-search" placeholder="搜索手册条目 / 面试问答关键词，边输边过滤" value="${esc(manualKw)}" oninput="kbManualFilter()">
+      <button class="btn btn-ghost" onclick="kbManualReset()">✕ 清空</button>
+      <span class="kb-manual-meta">${topics.length} 主题 · ${doneN} 条目</span>
+    </div>
+    <div class="kb-manual-grid">
+      ${topics.map(t => {
+        const open = manualOpen === t.id;
+        return `
+        <div class="page-card kb-topic" data-topic="${t.id}" data-kw="${esc(t.name + " " + t.desc)}">
+          <button class="kb-topic-head" onclick="kbToggleTopic('${t.id}')" aria-expanded="${open}">
+            <span class="kb-topic-icon">${t.icon}</span>
+            <span class="kb-topic-body">
+              <span class="kb-topic-name">${esc(t.name)}</span>
+              <span class="kb-topic-desc">${esc(t.desc)}</span>
+            </span>
+            <span class="kb-topic-count">${t.items.length} 条</span>
+            <span class="kb-topic-arrow">${open ? "▾" : "▸"}</span>
+          </button>
+          <div class="kb-topic-items" ${open ? "" : "hidden"}>
+            ${t.items.map(it => `
+              <details class="kb-item" data-kw="${esc((it.t + " " + it.d + " " + (it.qa || []).map(x => x.q + " " + x.a).join(" ")).toLowerCase())}">
+                <summary>${esc(it.t)}</summary>
+                <div class="kb-item-body">
+                  ${it.d ? `<p class="kb-item-d">${esc(it.d)}</p>` : ""}
+                  ${(it.qa || []).map(x => `
+                    <div class="kb-qa">
+                      <div class="kb-qa-q">问：${esc(x.q)}</div>
+                      <div class="kb-qa-a">答：${esc(x.a)}</div>
+                    </div>`).join("")}
+                </div>
+              </details>`).join("")}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="kb-empty" id="kb-manual-empty" hidden>没有匹配「${esc(manualKw)}」的手册条目。</div>`;
+}
+
+function kbToggleTopic(id) {
+  manualOpen = manualOpen === id ? null : id;
+  renderQuizPage();
+  if (quizTab !== "manual") switchQuizTab("manual");
+}
+
+/* 边输边过滤：只动 DOM 的 hidden，不重建输入框，焦点不丢 */
+function kbManualFilter() {
+  const box = $("kb-manual-search");
+  manualKw = box ? (box.value || "").trim() : "";
+  const kw = manualKw.toLowerCase();
+  let visible = 0;
+  document.querySelectorAll("#quiz-pane-manual .kb-topic").forEach(card => {
+    let hit = 0;
+    card.querySelectorAll(".kb-item").forEach(it => {
+      const on = !kw || (it.dataset.kw || "").indexOf(kw) >= 0;
+      it.hidden = !on;
+      if (on) { hit++; if (kw) it.open = true; }
+    });
+    const headHit = !kw || (card.dataset.kw || "").toLowerCase().indexOf(kw) >= 0;
+    const show = (hit > 0 || headHit);
+    card.hidden = !show;
+    if (show) visible++;
+  });
+  const empty = $("kb-manual-empty");
+  if (empty) { empty.hidden = visible > 0; if (!visible && kw) empty.textContent = `没有匹配「${manualKw}」的手册条目。`; }
+}
+function kbManualReset() {
+  manualKw = "";
+  renderQuizPage();
+}
+
+/* ---------- ⑧ 编程实练（v88 · data/kb.js 的 KB_PROBLEMS） ----------
+ * 题面 → 浏览器内编辑器（textarea + Tab 缩进 + Ctrl/Cmd+Enter 运行）→
+ * 本地测试（内置用例逐条跑，深比较）→ AI 逐步检测（/api/kb/codecheck SSE）。
+ * 未接入模型时 AI 按钮退成本地静态检查（语法 + 空实现检测），口径诚实。
+ * 代码存 fm_lab.code（按题 id），通过记录存 fm_lab.done。 */
+const labState = { pid: null, code: {}, hintsShown: {}, aiBusy: false };
+let labDone = {};
+try { labDone = store.get("fm_lab", {}) || {}; } catch (e) { labDone = {}; }
+function labSaveDone() { try { store.set("fm_lab", labDone, true); } catch (e) {} }
+
+function ensureLabPane(pane) {
+  if (!pane) return;
+  if (!pane.childElementCount) pane.innerHTML = renderLabPane();
+}
+
+function renderLabPane() {
+  if (labState.pid) return renderLabEditor();
+  const probs = KB_PROBLEMS || [];
+  const doneN = probs.filter(p => labDone[p.id]).length;
+  return `
+    <div class="page-card" style="margin-bottom:16px">
+      <div class="card-section-title">💻 编程实练 · ${probs.length} 道内置题</div>
+      <p class="card-section-sub">在页面里直接写 JavaScript：内置用例本地即时运行；「AI 逐步检测」由模型逐段拆解你的代码并给出正确性判定（接入模型后可用，未接入时退成本地静态检查）。已通过 ${doneN}/${probs.length}。</p>
+    </div>
+    <div class="lab-grid">
+      ${probs.map((p, i) => {
+        const ok = !!labDone[p.id];
+        return `
+        <button class="lab-problem ${ok ? "done" : ""}" onclick="kbOpenProblem('${p.id}')">
+          <span class="lab-no">${String(i + 1).padStart(2, "0")}</span>
+          <span class="lab-body">
+            <span class="lab-title">${esc(p.title)}${ok ? " <b class='lab-check'>✓ 已通过</b>" : ""}</span>
+            <span class="lab-tags">${esc(p.tags.join(" · "))}</span>
+          </span>
+          <span class="lab-diff d-${p.diff === "简单" ? "easy" : "mid"}">${p.diff}</span>
+        </button>`;
+      }).join("")}
+    </div>`;
+}
+
+function renderLabEditor() {
+  const p = (KB_PROBLEMS || []).find(x => x.id === labState.pid);
+  if (!p) { labState.pid = null; return renderLabPane(); }
+  const shown = labState.hintsShown[p.id] || 0;
+  const code = labState.code[p.id];
+  return `
+    <div class="lab-back-row">
+      <button class="btn btn-ghost" onclick="kbBackToLab()">← 返回题目列表</button>
+      ${labDone[p.id] ? "<span class='lab-check'>✓ 本题已通过全部用例</span>" : ""}
+    </div>
+    <div class="page-card lab-problem-card">
+      <div class="card-section-title">${esc(p.title)} <span class="lab-diff d-${p.diff === "简单" ? "easy" : "mid"}">${p.diff}</span></div>
+      <p class="card-section-sub">${esc(p.desc)}</p>
+      <div class="lab-signature">需实现：<code>function ${p.fn}(...)</code></div>
+      <div class="lab-hints">
+        ${p.hints.map((h, i) => shown > i ? `<div class="lab-hint"><b>提示 ${i + 1}</b>${esc(h)}</div>` : `<button class="btn btn-ghost lab-hint-btn" onclick="kbShowHint('${p.id}', ${i + 1})">💡 提示 ${i + 1}</button>`).join("")}
+      </div>
+      <details class="lab-solution">
+        <summary>参考实现（先自己试，再看答案）</summary>
+        <pre><code>${esc(p.solution)}</code></pre>
+      </details>
+    </div>
+    <div class="lab-toolbar">
+      <button class="btn btn-ghost" onclick="kbResetCode()">↺ 载入模板</button>
+      <button class="btn btn-primary" onclick="kbRunTests()">▶ 运行测试（Ctrl/⌘+Enter）</button>
+      <button class="btn btn-primary" id="kb-ai-btn" onclick="kbAiCheck()">🤖 AI 逐步检测</button>
+    </div>
+    <div class="lab-editor-wrap">
+      <textarea id="kb-code" class="lab-editor" spellcheck="false" autocapitalize="off" autocomplete="off"
+        placeholder="在这里编写 JavaScript 代码…"
+        oninput="kbSaveCode()" onkeydown="kbEditorKeydown(event)">${esc(code == null ? p.starter : code)}</textarea>
+      <div class="lab-editor-foot" id="kb-editor-foot"></div>
+    </div>
+    <pre class="lab-out" id="kb-run-out" hidden></pre>
+    <pre class="lab-out lab-ai" id="kb-ai-out" hidden></pre>`;
+}
+
+function kbOpenProblem(pid) {
+  const p = (KB_PROBLEMS || []).find(x => x.id === pid);
+  if (!p) return;
+  labState.pid = pid;
+  if (labState.code[pid] == null) labState.code[pid] = p.starter;
+  if (labState.hintsShown[pid] == null) labState.hintsShown[pid] = 0;
+  const pane = $("quiz-pane-lab");
+  if (pane) pane.innerHTML = renderLabPane();
+  if (quizTab !== "lab") switchQuizTab("lab");
+}
+function kbBackToLab() {
+  labState.pid = null;
+  const pane = $("quiz-pane-lab");
+  if (pane) pane.innerHTML = renderLabPane();
+}
+function kbShowHint(pid, n) {
+  labState.hintsShown[pid] = n;
+  const pane = $("quiz-pane-lab");
+  if (pane) pane.innerHTML = renderLabPane();
+}
+function kbResetCode() {
+  const p = (KB_PROBLEMS || []).find(x => x.id === labState.pid);
+  if (!p) return;
+  labState.code[p.id] = p.starter;
+  const ta = $("kb-code");
+  if (ta) ta.value = p.starter;
+  kbSaveCode();
+  toast("已载入题目模板");
+}
+
+/* 编辑器：Tab 插入两个空格；Ctrl/⌘+Enter 直接运行测试 */
+function kbEditorKeydown(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    kbRunTests();
+    return;
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const ta = e.target;
+    const s = ta.selectionStart, epos = ta.selectionEnd;
+    ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(epos);
+    ta.selectionStart = ta.selectionEnd = s + 2;
+    kbSaveCode();
+  }
+}
+function kbSaveCode() {
+  const ta = $("kb-code");
+  if (!ta || !labState.pid) return;
+  labState.code[labState.pid] = ta.value;
+  const foot = $("kb-editor-foot");
+  if (foot) {
+    const lines = ta.value.split("\n").length;
+    foot.textContent = `${lines} 行 · ${ta.value.length} 字符 · 代码随输入自动暂存`;
+  }
+}
+
+function kbDeepEq(a, b) {
+  if (a === b) return true;
+  if (typeof a !== typeof b || a === null || b === null) return false;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => kbDeepEq(x, b[i]));
+  return false;
+}
+
+/* 本地运行：new Function 在当前页面执行（无沙箱隔离——内置题库可信，
+ * 用户代码只作用于自己浏览器；不调后端、不发网络请求） */
+function kbRunTests() {
+  const p = (KB_PROBLEMS || []).find(x => x.id === labState.pid);
+  const ta = $("kb-code"), out = $("kb-run-out");
+  if (!p || !ta || !out) return;
+  let fn = null, syntaxErr = "";
+  try {
+    fn = new Function(ta.value + "\n;return typeof " + p.fn + "==='function' ? " + p.fn + " : null;")();
+  } catch (e) { syntaxErr = String(e && e.message || e); }
+  if (syntaxErr) {
+    out.hidden = false;
+    out.innerHTML = `<b class="lab-err">✗ 语法错误：${esc(syntaxErr)}</b>\n先修好语法，再运行测试。`;
+    return;
+  }
+  if (!fn) {
+    out.hidden = false;
+    out.innerHTML = `<b class="lab-err">✗ 没找到函数 ${p.fn}</b>\n请实现 <code>function ${p.fn}(...)</code>（注意函数名一致）。`;
+    return;
+  }
+  let pass = 0;
+  const rows = p.tests.map((t, i) => {
+    let got, err = "";
+    try { got = fn.apply(null, t.args); } catch (e) { err = String(e && e.message || e); }
+    const ok = !err && kbDeepEq(got, t.expect);
+    if (ok) pass++;
+    return `用例 ${i + 1}：${ok ? "✓" : "✗"}  输入 ${esc(JSON.stringify(t.args))}  期望 ${esc(JSON.stringify(t.expect))}`
+      + (err ? `  抛错：${esc(err)}` : ok ? "" : `  实得 ${esc(JSON.stringify(got === undefined ? "undefined" : got))}`);
+  });
+  const all = pass === p.tests.length;
+  if (all && !labDone[p.id]) { labDone[p.id] = true; labSaveDone(); }
+  out.hidden = false;
+  out.innerHTML = `<b class="${all ? "lab-ok" : "lab-err"}">${all ? "✓ 全部通过" : "✗ 通过 " + pass + "/" + p.tests.length}</b>\n` + rows.join("\n");
+  /* 通过状态改变要回写到列表视图（返回列表时可见），但不动编辑器内容 */
+}
+
+/* AI 逐步检测：后端 SSE 流式返回，前端只负责把增量贴上屏。
+ * 未接入模型（assistantReady() 为假）时退成本地静态检查，明确标注口径。 */
+async function kbAiCheck() {
+  const p = (KB_PROBLEMS || []).find(x => x.id === labState.pid);
+  const ta = $("kb-code"), out = $("kb-ai-out"), btn = $("kb-ai-btn");
+  if (!p || !ta || !out || labState.aiBusy) return;
+  const code = ta.value;
+  if (!code.trim()) { toast("代码是空的，先写点什么"); return; }
+
+  if (!(typeof fmApi !== "undefined" && fmApi.assistantReady())) {
+    const r = kbLocalAudit(p, code);
+    out.hidden = false;
+    out.classList.add("lab-local");
+    out.innerHTML = `<b>本地静态检查（未接入模型，非 AI 结论）</b>\n` + r.join("\n")
+      + `\n\n提示：接入模型后，「AI 逐步检测」会逐段拆解你的代码、对照用例推演并给出修复建议。`;
+    return;
+  }
+
+  labState.aiBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 检测中…"; }
+  out.hidden = false;
+  out.classList.remove("lab-local");
+  out.textContent = "";
+  try {
+    await fmApi.codeCheck(JSON.stringify({ title: p.title, desc: p.desc, fn: p.fn, tests: p.tests.map(t => ({ args: t.args, expect: t.expect })) }),
+      code,
+      piece => {
+        out.textContent += piece;
+        out.scrollTop = out.scrollHeight;
+      },
+      meta => {
+        if (meta && meta.model) out.textContent = `[${meta.model}]\n` + out.textContent;
+      });
+    if (!out.textContent.trim()) out.textContent = "（模型没有返回内容，请稍后重试）";
+  } catch (e) {
+    out.textContent += (out.textContent ? "\n\n" : "") + "✗ 检测失败：" + (e && e.message || e);
+  } finally {
+    labState.aiBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = "🤖 AI 逐步检测"; }
+  }
+}
+
+/* 无模型时的兜底：语法 + 空实现 + 明显线索检查。只陈述可验证事实，不冒充 AI。 */
+function kbLocalAudit(p, code) {
+  const rows = [];
+  let syntaxOk = true;
+  try { new Function(code); } catch (e) { syntaxOk = false; rows.push(`✗ 语法错误：${String(e && e.message || e)}`); }
+  if (syntaxOk) rows.push("✓ 语法可解析（new Function 编译通过）");
+  const trimmed = code.replace(/\s+/g, "");
+  if (trimmed === p.starter.replace(/\s+/g, "")) rows.push("△ 代码与初始模板一致——还没开始实现");
+  else if (!code.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "").length) rows.push("△ 代码是空的");
+  if (code.indexOf(p.fn) < 0) rows.push(`△ 代码里没有出现函数名 ${p.fn}，请确认函数签名一致`);
+  rows.push(`□ 内置用例 ${p.tests.length} 条——点「运行测试」本地即时验证`);
+  return rows;
 }
 
 /* ============================================================
@@ -27527,6 +28677,55 @@ const fmApi = {
     if (!res.ok) throw new Error("后端 HTTP " + res.status);
     if (!res.body) throw new Error("后端响应无 body");
 
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    for (; ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop() || "";
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t.startsWith("data:")) continue;
+        const payload = t.slice(5).trim();
+        if (payload === "[DONE]") return;
+        let json;
+        try { json = JSON.parse(payload); } catch (e) { continue; }
+        if (json.meta) { if (onMeta) onMeta(json.meta); continue; }
+        if (json.error) throw new Error("后端模型调用失败：" + (json.detail || json.error));
+        const delta = json.choices && json.choices[0] && json.choices[0].delta;
+        const piece = delta && (delta.content || delta.reasoning_content || delta.text || "");
+        if (piece) onDelta(piece);
+      }
+    }
+  },
+  /* v88：编程实练的 AI 逐步检测通道。与 assistantChat 同一套 SSE 语义：
+   * 流首 meta 帧（模型名 / 剩余额度），之后是增量文本，[DONE] 收尾。
+   * problem 由调用方序列化成 JSON 字符串（题面 + 用例），服务端只做
+   * 提示词装配与限流，不理解题目内容——题目演进不用改后端。 */
+  async codeCheck(problem, code, onDelta, onMeta, signal) {
+    const res = await fetch(this.q("/api/kb/codecheck"), {
+      method: "POST",
+      signal,
+      headers: this.authHeaders(),
+      body: JSON.stringify({ problem, code, lang: "javascript" }),
+    });
+    if (res.status === 429) {
+      const wait = (res.headers && res.headers.get("Retry-After")) || "";
+      const err = new Error("检测额度已用完" + (wait ? `（${wait} 秒后可再试）` : ""));
+      err.code = "quota";
+      err.retryAfter = wait;
+      throw err;
+    }
+    if (res.status === 503) {
+      const err = new Error("后端未配置 LLM_API_KEY");
+      err.code = "no_key";
+      throw err;
+    }
+    if (!res.ok) throw new Error("后端 HTTP " + res.status);
+    if (!res.body) throw new Error("后端响应无 body");
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buf = "";

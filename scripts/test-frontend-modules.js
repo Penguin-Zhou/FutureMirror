@@ -126,7 +126,7 @@ function runChecks(w, jsErrors) {
   ok(g("typeof renderQuizPage === 'function'"), "quiz 模块已加载（renderQuizPage）");
   ok(g("typeof toggleAiAssistant === 'function'"), "assistant 模块已加载（toggleAiAssistant）");
   ok(g("typeof fmApi === 'object'"), "api 模块已加载（fmApi）");
-  ok(g("Array.isArray(QUIZ_BANK) && QUIZ_BANK.length === 24"), "题库数据已加载（24 题）");
+  ok(g("Array.isArray(QUIZ_BANK) && QUIZ_BANK.length === 60"), "题库数据已加载（60 题）");
   ok(g("Array.isArray(KB)"), "RAG 知识库已加载");
   ok(g("typeof CAREER_DB !== 'undefined'"), "职业数据库已加载");
   ok(g("typeof QUESTION_BANK !== 'undefined'"), "面试题库已加载");
