@@ -12,6 +12,8 @@
 
 **在线演示（免安装，浏览器直接打开）：<https://penguin-zhou.github.io/FutureMirror/>**（GitHub Pages）· **国内直连镜像：<https://futuremirror-demo.app.workbuddy.host/?sharecode=ZU6FKJDEK7>** · 演示账号 `demo@futuremirror.app / Demo123456`
 
+> 💡 **即使断网，也可通过离线单文件体验完整交互**：仓库内 [`public/futuremirror-demo.html`](public/futuremirror-demo.html)（约 2.1MB，CSS/JS 全内联）零依赖、免安装、双击即开——断网自动切换本地 Mock 模式，核心功能流程不中断（面试对话 / 确定性评分 / 可解释报告 / 题库与知识手册均可完整走通），AI 增强项降级为本地结果。
+
 上传简历与目标岗位 JD，由 HR / 技术 / 压力面 / 观察员 / 教练五个 Agent 协作完成模拟面试，生成**可解释**的评分报告、能力雷达图与个性化学习路径；内置知识库（知识手册 / 编程实练 / 题库小测）、错题本、求职看板与 AI 小助手。
 
 ---
