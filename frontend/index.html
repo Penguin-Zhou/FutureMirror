@@ -2349,6 +2349,16 @@ curl "$BASE/api/interviews?sharecode=$SC" \
       <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="renderDecisionLog()">🔄 刷新决策日志</button></div>
     </section>
 
+    <!-- 11.6 安全审计（隐藏面板：仅在开发者模式可见） -->
+    <section class="eval-section" id="eval-safety">
+      <h2 class="eval-section-title">🛡 安全审计（护栏拦截计数）</h2>
+      <p class="eval-section-sub">生成侧事实校验与提示词注入检测的累计拦截次数。简历虚构量化数字在本地校验后改为「[待核实]」；服务端注入尝试只降级为普通问题，不执行角色覆盖。计数仅用于自我核查，不代表系统可拦截所有风险。</p>
+      <div class="diag-log" id="safety-audit">
+        <div class="log-line"><span class="log-time">--:--:--</span><span class="log-msg">暂无拦截记录</span></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="renderSafetyAudit(true)">🔄 刷新审计计数</button></div>
+    </section>
+
     <!-- 11. 诊断日志 -->
     <section class="eval-section" id="eval-log">
       <h2 class="eval-section-title">📝 运行时诊断日志</h2>

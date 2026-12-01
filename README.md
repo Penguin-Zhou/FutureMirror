@@ -648,7 +648,7 @@ cd backend && pytest -q                 # 冒烟 + 鉴权 + 评分引擎 + LLM �
 # 前端（Node 直跑，无需浏览器；jsdom 测试需先执行 npm install，jsdom 已在 devDependencies）
 
 # 一条命令跑完「规范 + 全部断言」的门禁（提交前必过）
-npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3294 项断言
+npm run verify                          # globals 校验 → 知识库一致性 → ESLint 0 error → Prettier 检查 → 3336 项断言
 npm run validate:demo                   # 静态验证：JS 语法 / DOM id 引用 / onclick 处理器 / 标签配平
 npm run test:demo                       # 无头逻辑测试（217 项）
 node scripts/test-v15-jsdom.js          # 工作台互动（32 项）
@@ -678,7 +678,7 @@ node scripts/test-v53-jsdom.js          # 对话式匹配：答满态出口 / �
 node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / 标尺同源 / 刻度 / 窄屏报头（55 项）
 ```
 
-合计 **3294 项前端断言 + 106 项后端单测**，全部通过。
+合计 **3336 项前端断言 + 120 项后端单测**，全部通过。
 
 前端浏览器内还内置「开发者模式 → 工程自检」断言（快捷键 `Ctrl+Shift+J`，密码 `FM2026`）。
 
@@ -756,7 +756,7 @@ node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / �
 | README（问题/功能/安装/使用/示例） | ✅  | 本文件                                                                                                                                                                               |
 | `.env.example`（无真实密钥）  | ✅  | `backend/.env.example` + 根目录                                                                                                                                                      |
 | Git 真实提交历史             | ✅  | 分阶段提交，非一次性推送                                                                                                                                                                      |
-| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 106 项 + 前端 3294 项断言                                                                                                                                                        |
+| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 120 项 + 前端 3336 项断言                                                                                                                                                        |
 | 单文件静态演示页               | ✅  | `public/futuremirror-demo.html`                                                                                                                                                   |
 | 演示视频 1080p MP4  | ✅  | <https://www.bilibili.com/video/BV1tZ4i6WEZL/> （6 分 36 秒 / 1920×1080；直链备份 <https://futuremirror-demo.app.workbuddy.host/media/demo.mp4?sharecode=ZU6FKJDEK7> ，64.7MB 可下载；原始录制为 2562×1440 HEVC，已转码保证浏览器直放）                                                                                                    |
 | 技术文档（HTML 在线版）         | ✅  | <https://penguin-zhou.github.io/FutureMirror/docs/technical-doc.html> （国内镜像：<https://futuremirror-demo.app.workbuddy.host/docs/technical-doc.html?sharecode=ZU6FKJDEK7；仓库内> `docs/technical-doc.html`） |
@@ -1013,6 +1013,18 @@ Copyright (c) 2026 FutureMirror Team (面镜 FutureMirror 团队)
   就业中心批量演示账号）
 - **指标**：前端断言 3250 → **3294**（新增 test-v89 共 44 项）｜jsdom 套件 57 → **58 套**｜
   pytest 97 不变｜演示页 1.86MB
+
+### 1.0.0 · 增量 v90：评委建议六项改进（本地完成，未发布四渠道）
+
+> 按「权重高 × 可行性强 × 不破坏门禁」顺序落地；不做无法核实的包装。
+
+- **Agent 工作流（8%）**：`classifyAnswer` / `decideRoute` 条件分支——回答「我不知道」走知识库工具召回基础提示、同 Agent 降级重问；偏题则动态调度压力面 Agent 收窄追问。每次分支写入 O-T-A 决策日志，技术文档补状态机图（含自我纠错回边）
+- **模型集成（8%）**：评语生成升级为两阶段 CoT（逐维证据草稿 → 复核定稿），报告标 `scoring.prompt_version`；`prompts/CHANGELOG.md` 记录 V1 虚高 → V2 规则约束 → V3 CoT 的真实迭代。**未做 LoRA 微调**（无 GPU 算力），文档如实声明
+- **RAG（6%）**：50 题评测结果补 Hit Rate@1/3/5（96% / 100% / 100%）；新增 `groundedness_check` 引用核验小 Agent（数字与 `[n]` 引用必须回溯到命中文档，不实则标「应打回重写」并计入审计）
+- **多模态（5%）**：声学特征（语速 / 停顿 / 语气词密度）从「只展示」接入 `scoring.py` 硬指标：压力面语速 180→90 字/分（−50%）→ 抗压 −7 分并写明实测；无语音数据时零修正，双引擎对拍不受影响
+- **MCP（4%）**：在既有真实 stdio Server 之外新增 SSE 传输（`/api/mcp/sse` + `/api/mcp/messages`，共用 `handle()`）。**无外部客户端录屏**（本机未装 Claude Desktop / Cursor），不虚构证据
+- **安全（4%）**：简历润色 Prompt 禁止编造数字，落屏前 `factCheckResume` 比对原文（虚构量化 → `[待核实]`）；服务端注入检测 + 开发者模式隐藏「安全审计」面板
+- **门禁**：`npm run verify` 3336 项 / 59 套（新增 test-v90 共 42 项），pytest 106 → **120**，globals 797
 
 ### 1.0.0 · 增量 v88：题库小测合并升级为「知识库」——知识手册 + 编程实练 + AI 逐步检测（2026.11.29）
 

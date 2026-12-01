@@ -326,6 +326,36 @@ function renderDecisionLog() {
   box.scrollTop = box.scrollHeight;
 }
 
+/* ---------- v90 · 安全审计计数（隐藏面板） ----------
+ * 本地计数：简历事实校验拦截。服务端计数：提示词注入拦截 / 引用不实打回。
+ * 只统计「明确触发的护栏」，不把普通降级或模型拒答算成拦截，避免虚报。 */
+const safetyAudit = { resumeFabrication: 0, offTopicBlocked: 0, privacyBlocked: 0, injectionBlocked: 0 };
+function renderSafetyAudit(refreshRemote) {
+  const box = $("safety-audit");
+  if (!box) return;
+  const row = (label, n, note) =>
+    `<div class="log-line"><span class="log-msg">${escHtml(label)}：<b>${n}</b> 次　<span class="log-time">${escHtml(note)}</span></span></div>`;
+  box.innerHTML =
+    row("简历虚构量化数字（本地事实校验）", safetyAudit.resumeFabrication, "改为 [待核实]，不落进正式简历") +
+    row("跑题/引用不实打回（服务端）", safetyAudit.offTopicBlocked, "无引用依据的回答不写入知识库答复") +
+    row("隐私信息输出拦截（本地）", safetyAudit.privacyBlocked, "PII 脱敏预览零请求") +
+    row("提示词注入降级（服务端）", safetyAudit.injectionBlocked, "角色覆盖指令不进入模型决策");
+  /* 服务端计数只在后端在线时拉取，失败保持本地快照——面板永不因网络错误变空白。 */
+  try {
+    if (refreshRemote && typeof fmApi !== "undefined" && fmApi.backendReady()) {
+      fetch(fmApi.q("/api/safety/audit"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (!j) return;
+          safetyAudit.injectionBlocked = j.injection_blocked || 0;
+          safetyAudit.offTopicBlocked = j.groundedness_rejects || 0;
+          renderSafetyAudit(false);
+        })
+        .catch(() => {});
+    }
+  } catch (e) {}
+}
+
 /* ---------- 环境检测 ---------- */
 function collectEnvInfo() {
   const ua = navigator.userAgent;

@@ -32,6 +32,12 @@ from .enrich import enrich_report                                       # noqa: 
 from . import (assistant as assistant_mod, kbsearch,                # noqa: E402
                codecheck as codecheck_mod)                          # noqa: E402
 
+# mcp_server.py 位于 backend/ 根目录（stdio 独立入口），SSE 传输复用其 handle()
+_BACKEND_ROOT = str(pathlib.Path(__file__).resolve().parent.parent)
+if _BACKEND_ROOT not in sys.path:
+    sys.path.insert(0, _BACKEND_ROOT)
+import mcp_server as mcp_mod  # noqa: E402
+
 def _resolve_secret_key() -> str:
     """JWT 签名密钥。
 
@@ -252,6 +258,66 @@ async def asr(request: Request, user: User = Depends(current_user)):
     return {"text": text, "model": ASR_MODEL}
 
 
+# ---------------- v90 · MCP over SSE（与 stdio 共用 handle()） ----------------
+_MCP_SSE_QUEUES: dict[str, asyncio.Queue] = {}
+
+
+@app.get("/api/mcp/sse")
+async def mcp_sse(request: Request):
+    """MCP 2024-11-05 SSE 传输：首帧告诉客户端回传地址，后续帧是 JSON-RPC 响应。"""
+    from fastapi.responses import StreamingResponse
+
+    sid = secrets.token_urlsafe(16)
+    q: asyncio.Queue = asyncio.Queue()
+    _MCP_SSE_QUEUES[sid] = q
+
+    async def events():
+        try:
+            yield f"event: endpoint\ndata: /api/mcp/messages?session_id={sid}\n\n"
+            while not await request.is_disconnected():
+                try:
+                    msg = await asyncio.wait_for(q.get(), timeout=15)
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
+                yield f"event: message\ndata: {json.dumps(msg, ensure_ascii=False)}\n\n"
+        finally:
+            _MCP_SSE_QUEUES.pop(sid, None)
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/mcp/messages")
+async def mcp_messages(session_id: str, body: dict):
+    q = _MCP_SSE_QUEUES.get(session_id)
+    if q is None:
+        raise HTTPException(404, "MCP SSE 会话不存在或已结束")
+    resp = mcp_mod.handle(body)
+    if resp is not None:
+        await q.put(resp)
+    return {"accepted": True}
+
+
+class GroundedIn(BaseModel):
+    question: str
+    answer: str
+    k: int = 5
+
+
+@app.post("/api/kb/grounded")
+def kb_grounded(body: GroundedIn):
+    """v90：引用核验小 Agent——用与答复同一路检索结果核对数字/[n] 引用。"""
+    hits = kbsearch.search(body.question, max(1, min(10, body.k)))
+    return assistant_mod.groundedness_check(body.answer, hits)
+
+
+@app.get("/api/safety/audit")
+def safety_audit():
+    """v90：只读护栏计数（注入拦截 / 引用不实打回），供开发者模式审计面板核对。"""
+    return assistant_mod.safety_audit()
+
+
 # ---------------- 大模型流式对话（Key 只在这一层） ----------------
 class ChatIn(BaseModel):
     messages: list[dict]
@@ -437,10 +503,23 @@ def sync_turns(interview_id: str, body: SyncTurnsIn,
     return {"ok": True, "added": added, "total": len(body.turns)}
 
 
+class VoiceFeaturesIn(BaseModel):
+    """v90：前端 rhythmSummary 的核心声学指标（由转写时间戳算，不是模型猜测）。"""
+    hasData: bool = False
+    cpm: int = 0
+    cpmStart: int = 0
+    cpmEnd: int = 0
+    pauseAvg: float = 0
+    longPauses: int = 0
+    filler: int = 0
+    fillerRate: float = 0
+
+
 class ReportIn(BaseModel):
     match_score: int | None = None
     code_score: float | None = None
     match_gaps: list[str] = []
+    voice_features: VoiceFeaturesIn | None = None
 
 
 @app.post("/api/interviews/{interview_id}/report")
@@ -456,7 +535,8 @@ def gen_report(interview_id: str, body: ReportIn,
     result = score_session([{"agent": t.agent, "question": t.question,
                              "answer": t.answer, "notes": t.notes,
                              "mode": iv.mode} for t in turns],
-                           body.match_score, body.code_score, body.match_gaps)
+                           body.match_score, body.code_score, body.match_gaps,
+                           body.voice_features.model_dump() if body.voice_features else None)
 
     # v31.5：确定性评分之上，若服务端已配置 LLM，则叠加逐维质性点评与总评。
     # 分数始终由确定性引擎给出（可解释、不幻觉），LLM 只补文字层面的改进建议；
@@ -478,7 +558,10 @@ def gen_report(interview_id: str, body: ReportIn,
             d["comment"] = c
         if enriched.get("narrative"):
             result["narrative"] = enriched["narrative"]
-        result["scoring"] = {"engine": "deterministic+llm", "llm_enriched": True}
+        result["scoring"] = {"engine": "deterministic+llm", "llm_enriched": True,
+                             "prompt_version": enriched.get("prompt_version", "v2-single-pass")}
+        if enriched.get("drafts"):
+            result["draft_analyses"] = enriched["drafts"]
     else:
         result["scoring"] = {"engine": "deterministic", "llm_enriched": False}
 

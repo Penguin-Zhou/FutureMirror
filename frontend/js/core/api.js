@@ -309,6 +309,11 @@ const fmApi = {
         match_score: match ? match.matchScore : null,
         code_score: typeof sess.codeScore === "number" ? sess.codeScore : null,
         match_gaps: match && match.gaps ? match.gaps : [],
+        /* v90：语音声学特征（语速/停顿/口头禅密度）随报告请求入服务端评分引擎。
+         * rhythmSummary 在没有语音样本时返回 {hasData:false}，后端据此保持中性。 */
+        voice_features: (typeof rhythmSummary === "function"
+          ? rhythmSummary((sess.voiceSegments || []).slice())
+          : { hasData: false }),
       }),
     });
     if (!rep.ok) throw new Error("报告生成失败 HTTP " + rep.status);

@@ -58,6 +58,16 @@ function buildEvidence(turns) {
   });
 }
 
+/** v90：服务端把声学特征计入评分后，在报告里明示修正值与实测证据。 */
+function voiceFusionCard(f) {
+  if (!f || !f.applied) return "";
+  const parts = [];
+  if (f.expression_delta) parts.push(`语言表达 ${f.expression_delta > 0 ? "+" : ""}${f.expression_delta}`);
+  if (f.stress_delta) parts.push(`抗压表现 ${f.stress_delta > 0 ? "+" : ""}${f.stress_delta}`);
+  const evidence = [f.stress_signal || "", ...(f.signals || [])].filter(Boolean).map(esc).join("；");
+  return `<div class="notice-info">🎯 声学特征已计入评分：${esc(parts.join(" / ") || "有实测信号")} 分（${evidence}）</div>`;
+}
+
 function buildPlan(dims) {
   const sorted = [...dims].sort((a, b) => a.score - b.score).slice(0, 3);
   const plan = [];
@@ -540,6 +550,7 @@ async function renderReport(force) {
     ${degradeLogCard(session.degradeLog)}
     ${typeof personaFitCard === "function" ? personaFitCard(dims, typeof activePersona === "function" ? activePersona() : null) : ""}
     ${rhythmCard(rhythm)}
+    ${voiceFusionCard(backendPayload && backendPayload.voice_fusion)}
     ${narrative ? `<div class="notice-llm">🧭 教练总评：${esc(narrative)}</div>` : ""}
     <div class="pane-title" style="margin-top:18px">评分证据（引用你的真实回答）</div>
     <div id="evidence">${evidence.map(e => `

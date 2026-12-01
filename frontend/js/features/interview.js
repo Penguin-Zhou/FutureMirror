@@ -344,7 +344,9 @@ function buildMessages(text) {
   const suffix = typeof personaPromptSuffix === "function" ? personaPromptSuffix(activePersona()) : "";
   /* v89：长程记忆——历史薄弱维度注入系统提示，追问适度向该维度倾斜 */
   const focus = session.focusDim ? ` 候选人历史数据显示其在「${session.focusDim.name}」维度偏弱（近几场均分 ${session.focusDim.avg}），追问时适度向该维度倾斜：优先要求补充量化结果、追问边界条件与失败复盘。` : "";
-  const msgs = [{ role: "system", content: base + suffix + focus }];
+  /* v90：ReAct 纠偏指令只在触发分支时注入；正常轮转时 system 提示逐字不变。 */
+  const branchHint = (session.branch && session.branch.instruction) ? " " + session.branch.instruction : "";
+  const msgs = [{ role: "system", content: base + suffix + focus + branchHint }];
   for (const t of session.turns) {
     msgs.push({ role: "assistant", content: t.question });
     msgs.push({ role: "user", content: t.answer });
@@ -393,6 +395,57 @@ function planReason(speaker, keyword, notes, mode) {
   };
   return (reasons[speaker.id] || `由 ${speaker.name} 按当前模式（${mode}）追问深度`)
     + (session.focusDim ? `；长程记忆：本场向「${session.focusDim.name}」倾斜加压` : "");
+}
+
+/* ============================================================
+ * v90 · ReAct 条件分支（观察 → 思考 → 行动 → 观察）
+ *   旧版 speaker = SPEAKERS[turn % 3] 是连轴转流水线。现在先对上一轮回答
+ *   做「不会回答 / 偏题」判定，再决定：① 调知识库工具给更基础的提示（同 Agent
+ *   降级追问）；② 调压力面 Agent 介入（偏题且非压力模式）；③ 正常轮转。
+ *   每次分支都写进 session.decisions，开发者模式可见 Thought/Action/Observation。
+ * ============================================================ */
+const UNKNOWN_RE = /^(?:我)?(?:不(?:知道|清楚|了解|会|明白)|没(?:有)?(?:做过|接触过|了解|想过)|不太(?:清楚|了解|知道)|这个(?:不|没))/;
+
+function classifyAnswer(answer, question) {
+  const a = String(answer || "").trim();
+  const q = String(question || "");
+  if (UNKNOWN_RE.test(a) || (a.length <= 12 && !/\d/.test(a))) {
+    return { kind: "unknown", evidence: `回答「${a.slice(0, 18) || "空"}」显示知识断点，继续同难度追问只会得到空转` };
+  }
+  /* 偏题：与上一问的二字以上片段零重合、又无量化/技术名词支撑。 */
+  const pieces = (q.match(/[一-龥]{2,4}|[A-Za-z]{3,}/g) || []).map((x) => x.toLowerCase());
+  const hit = pieces.some((p) => a.toLowerCase().includes(p));
+  const grounded = /\d/.test(a) || (typeof SKILL_DICT !== "undefined" && SKILL_DICT.some((s) => a.includes(s)));
+  if (a.length >= 20 && !hit && !grounded) {
+    return { kind: "offtopic", evidence: `回答与上一问「${q.slice(0, 16)}」无词面重合且无量化/技术锚点，判为偏题` };
+  }
+  return { kind: "normal", evidence: "回答与目标问题相关，维持既定轮转策略" };
+}
+
+/** 知识库工具：用现有 KB 条目给一个更基础的台阶（本地同步，零网络）。 */
+function kbScaffold(keyword) {
+  const kw = String(keyword || "").slice(0, 4);
+  const pool = typeof KB !== "undefined" ? KB : [];
+  const hit = pool.find((e) => kw && (e.title + e.content + (e.tags || []).join("")).includes(kw.slice(0, 2)));
+  return hit
+    ? `先按「${hit.title.slice(0, 22)}」里的要点说一个最小版本：${hit.content.slice(0, 60)}……然后补一句你自己的项目里是怎么用的`
+    : `先把「${kw || "这个问题"}」拆成三步说：它解决什么问题 → 你做过哪一步 → 哪一步没掌握`;
+}
+
+/** 条件派发：返回真正执行追问的 Agent + 注入系统提示的策略指令。 */
+function decideRoute(baseSpeaker, cls, mode, keyword) {
+  if (cls.kind === "unknown") {
+    return { speaker: baseSpeaker, kind: cls.kind, hint: kbScaffold(keyword),
+      instruction: `【自我纠错·知识断点】候选人明确表示不会/不知道。不要直接换题或进入下一 Agent；先用知识库工具召回一个更基础的提示，把原问题拆成更小的台阶重新提问，要求候选人只回答最小可验证版本。`,
+      reason: `观察：${cls.evidence} → 思考：直接换题会丢失能力证据，降级追问可测出真实掌握边界 → 行动：调用 search_kb 取基础提示，由 ${baseSpeaker.name} 重问` };
+  }
+  if (cls.kind === "offtopic") {
+    const pressure = SPEAKERS.find((s) => s.id === "pressure") || baseSpeaker;
+    return { speaker: pressure, kind: cls.kind, hint: "",
+      instruction: `【自我纠错·偏题】候选人上一轮回答偏离问题。切换压力面 Agent 介入：先原话复述偏题点，给出一次收窄范围的二次机会，再追问「请用 30 字正面回答刚才的问题」。`,
+      reason: `观察：${cls.evidence} → 思考：偏题通常源于题意误读或回避，常规追问会继续漂移 → 行动：调度压力面 ${pressure.name} 做收窄追问（${mode} 模式下临时切换）` };
+  }
+  return { speaker: baseSpeaker, kind: cls.kind, hint: "", instruction: "", reason: "" };
 }
 
 function observerNote(answer) {
@@ -566,11 +619,34 @@ function sendMsg() {
     addTimeline("观察员", `⚓ 定位到 ${anchors.length} 个可追问锚点：${anchors.map(a => a.text).join(" / ")}`, "note");
   }
 
-  const speaker = SPEAKERS[turn % SPEAKERS.length];
+  /* v90：先观察上一轮回答，再条件派发（不再是 turn % 3 的连轴转流水线）。 */
+  const prevQ = session.turns.length ? (session.turns[session.turns.length - 1].question || "") : "";
+  const cls = classifyAnswer(text, prevQ);
+  const keyword = extractKeyword(text);
+  const baseSpeaker = SPEAKERS[turn % SPEAKERS.length];
+  const route = decideRoute(baseSpeaker, cls, session.mode, keyword);
+  const speaker = route.speaker;
+  session.branch = route;            // buildMessages / Mock 出题共用同一份决策
   turn++;
   setCurrentSpeaker(speaker.name);
-  const keyword = extractKeyword(text);
-  const notes = observerNote(text);
+  let notes = observerNote(text);
+  if (cls.kind !== "normal") {
+    notes += `；${cls.evidence}`;
+    addTimeline("策略纠偏", `🔁 ${route.reason}`, "note");
+    logAgentDecision({
+      stage: "策略纠偏",
+      observe: cls.evidence,
+      thought: route.reason.split(" → 思考：")[1]?.split(" → 行动：")[0] || route.reason,
+      action: route.reason.split(" → 行动：")[1] || route.reason,
+      confidence: cls.kind === "unknown" ? 88 : 82,
+    });
+    if (cls.kind === "unknown") {
+      addTimeline("知识库工具", `🔧 search_kb("${keyword}") → 基础提示已召回`, "tool");
+      logAgentDecision({ stage: "工具调用", observe: "知识断点，常规追问无效",
+        thought: "先用知识库召回基础提示，把问题拆成最小可验证台阶",
+        action: `search_kb("${keyword}") → ${route.hint.slice(0, 40)}` });
+    }
+  }
   if (llm || fmApi.backendReady()) { sendMsgReal(text, speaker, keyword, notes, anchors); return; }
   /* v42b：演练开关只在真实通道有意义。若此刻本就是本地模式，
    * 如实告知而不是让开关一直挂着不触发——否则「开了没反应」比故障更伤信任。 */
@@ -640,7 +716,10 @@ function sendMsgMock(text, speaker, keyword, notes, anchors) {
   setTimeout(() => {
     if (gen !== roundGen) { hideTyping(); return; }   // v50：新一轮已开始，别再冒气泡
     hideTyping();               // v24：流式气泡接管
-    const question = pickQuestion(mode, turn, keyword, speaker);
+    /* v90：触发知识断点分支时，用工具召回的基础提示改写追问（真实通道由 system 指令完成） */
+    const question = (session.branch && session.branch.kind === "unknown" && session.branch.hint)
+      ? `我们把「${keyword}」拆小一点：${session.branch.hint}`
+      : pickQuestion(mode, turn, keyword, speaker);
     const bubble = document.createElement("div");
     bubble.className = "msg msg-ai";
     bubble.dataset.turn = String(turn - 1);   // v28：与 session.turns 下标对齐，供实时批注定位

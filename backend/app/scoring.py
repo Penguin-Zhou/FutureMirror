@@ -155,10 +155,60 @@ def agent_views(turns: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def voice_adjustments(vf: dict[str, Any] | None) -> dict[str, Any]:
+    """v90 · 语音非文本特征 → 确定性评分修正。
+
+    输入来自前端 explain.js 的 rhythmSummary（由转写时间戳计算，非模型猜测）：
+      cpm/cpmStart/cpmEnd（字/分）、longPauses（≥2 秒停顿次数）、
+      fillerRate（‰）、pauseAvg（秒）。无数据一律返回中性值，不伪造指标。
+    所有修正都封顶，语音是「加权证据」而非唯一判据——回答文本仍是主证据。
+    """
+    neutral = {"expression_delta": 0, "stress_delta": 0, "signals": [], "stress_signal": ""}
+    if not vf or not vf.get("hasData"):
+        return neutral
+    cpm = vf.get("cpm") or 0
+    start, end = vf.get("cpmStart") or 0, vf.get("cpmEnd") or 0
+    long_pauses = vf.get("longPauses") or 0
+    filler_rate = vf.get("fillerRate") or 0
+    pause_avg = vf.get("pauseAvg") or 0
+    expr = 0
+    if cpm and cpm < 140:
+        expr -= 4
+        neutral["signals"].append(f"语速 {cpm} 字/分（偏慢）")
+    elif cpm and cpm > 320:
+        expr -= 3
+        neutral["signals"].append(f"语速 {cpm} 字/分（偏快）")
+    if long_pauses >= 2:
+        expr -= min(5, long_pauses)
+        neutral["signals"].append(f"{long_pauses} 次 2 秒以上停顿")
+    if filler_rate > 8:
+        expr -= 3
+        neutral["signals"].append(f"口头禅密度 {filler_rate}‰")
+    neutral["expression_delta"] = max(-9, expr)
+    if start > 0 and end > 0:
+        drift = (end - start) / start
+        if drift <= -0.35:
+            neutral["stress_delta"] = -7
+            neutral["stress_signal"] = (f"语速轨迹 {start} → {end} 字/分（{round(drift * 100)}%），"
+                                        f"追问后明显降速；实测停顿 {long_pauses} 次")
+        elif drift <= -0.18:
+            neutral["stress_delta"] = -3
+            neutral["stress_signal"] = f"语速轨迹 {start} → {end} 字/分（{round(drift * 100)}%），后半场放缓"
+    if pause_avg >= 2.5 and neutral["stress_delta"] == 0:
+        neutral["stress_delta"] = -2
+        neutral["stress_signal"] = f"平均停顿 {pause_avg} 秒，追问时思考外显明显"
+    neutral["stress_delta"] = max(-9, neutral["stress_delta"])
+    return neutral
+
+
 def score_session(turns: list[dict[str, Any]], match_score: int | None = None,
                   code_score: float | None = None,
-                  match_gaps: list[str] | None = None) -> dict[str, Any]:
-    """turns: [{agent, question, answer, notes, mode}] —— 规则与前端版保持一致。"""
+                  match_gaps: list[str] | None = None,
+                  voice_features: dict[str, Any] | None = None) -> dict[str, Any]:
+    """turns: [{agent, question, answer, notes, mode}] —— 规则与前端版保持一致。
+
+    voice_features 可选；缺省时所有语音修正为 0，评分与前端版逐位一致。
+    """
     all_text = "\n".join(t.get("answer", "") for t in turns)
     digit_count = len(re.findall(r"\d", all_text))
     tech_hits = sum(1 for s in SKILL_DICT if s in all_text)
@@ -181,6 +231,11 @@ def score_session(turns: list[dict[str, Any]], match_score: int | None = None,
     stress = _clamp(72 - min(20, defensive * 6)
                     - (min(12, short_answers * 3) if pressure_turns else 6))
 
+    # v90：语音特征只做有界的硬性修正；无语音数据时 0 修正，保持双引擎对拍一致。
+    voice = voice_adjustments(voice_features)
+    expression = _clamp(expression + voice["expression_delta"])
+    stress = _clamp(stress + voice["stress_delta"])
+
     comments = [
         "回答包含量化数据，细节可信度较好" if digit_count >= 4 else "缺少量化数据支撑，建议补充延迟/QPS/用户数",
         "具备 STAR 结构意识，收尾可更明确" if star_hits >= 3 else "结构松散，建议用 STAR（背景-目标-行动-结果）组织",
@@ -188,8 +243,11 @@ def score_session(turns: list[dict[str, Any]], match_score: int | None = None,
         (f"基于匹配报告：匹配分 {match_score}，缺口 "
          f"{('、'.join((match_gaps or [])[:3])) or '无'}") if match_score is not None
         else "未生成匹配报告，按技能命中估算",
-        "出现防御性表述，压力下需先承认再解释" if defensive > 1 else "面对追问保持冷静，偶有防御性表述",
+        ("出现防御性表述，压力下需先承认再解释" if defensive > 1 else "面对追问保持冷静，偶有防御性表述")
+        + (f"；{voice['stress_signal']}（语音实测）" if voice["stress_signal"] else ""),
     ]
+    if voice["signals"]:
+        comments[2] += "；" + "、".join(voice["signals"]) + "（语音实测）"
     dims = []
     for (key, name, pool), score, comment in zip(DIM_DEFS,
                                                  [depth, logic, expression, fit, stress],
@@ -217,4 +275,8 @@ def score_session(turns: list[dict[str, Any]], match_score: int | None = None,
     ]
     return {"total": total, "dims": dims, "plan": plan, "evidence": evidence,
             "weakest": {"dimension": weakest["dimension"], "score": weakest["score"]},
-            "agent_views": agent_views(turns)}
+            "agent_views": agent_views(turns),
+            "voice_fusion": {"applied": bool(voice["signals"] or voice["stress_signal"]),
+                             "expression_delta": voice["expression_delta"],
+                             "stress_delta": voice["stress_delta"],
+                             "signals": voice["signals"], "stress_signal": voice["stress_signal"]}}

@@ -82,3 +82,35 @@ def test_enrich_exception_falls_back():
     with patch("app.enrich.llm_ready", return_value=True), \
          patch("app.enrich.httpx.Client", return_value=client):
         assert enrich.enrich_report(_dims(), [{"answer": "x"}]) is None
+
+
+def test_enrich_cot_two_pass_when_draft_valid():
+    """V3：第一步草稿有效 → 第二步带草稿复核定稿，并标记 prompt_version。"""
+    drafts = {"drafts": [{"evidence": f"证据{i}", "gap": f"缺口{i}"} for i in range(5)]}
+    final = {"comments": [f"评语{i}" for i in range(5)], "narrative": "总体建议"}
+    r1, r2 = MagicMock(), MagicMock()
+    r1.status_code = r2.status_code = 200
+    r1.json.return_value = {"choices": [{"message": {"content": json.dumps(drafts)}}]}
+    r2.json.return_value = {"choices": [{"message": {"content": json.dumps(final)}}]}
+    client = MagicMock()
+    client.__enter__.return_value = client
+    client.__exit__.return_value = False
+    client.post.side_effect = [r1, r2]
+    with patch("app.enrich.llm_ready", return_value=True), \
+         patch("app.enrich.httpx.Client", return_value=client):
+        out = enrich.enrich_report(_dims(), [{"agent": "a", "question": "q", "answer": "x"}])
+    assert out is not None
+    assert out["prompt_version"] == "v3-cot-two-pass"
+    assert len(out["drafts"]) == 5 and out["drafts"][0]["gap"] == "缺口0"
+    assert client.post.call_count == 2
+
+
+def test_enrich_invalid_draft_falls_back_to_v2():
+    """草稿不可信 → 单阶段 V2 兜底，不阻断主链路。"""
+    final = {"comments": [f"评语{i}" for i in range(5)], "narrative": "总体建议"}
+    client = _fake_client(final)
+    with patch("app.enrich.llm_ready", return_value=True), \
+         patch("app.enrich.httpx.Client", return_value=client):
+        out = enrich.enrich_report(_dims(), [{"agent": "a", "question": "q", "answer": "x"}])
+    assert out is not None
+    assert out["prompt_version"] == "v2-single-pass"

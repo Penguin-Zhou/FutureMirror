@@ -13143,6 +13143,16 @@ curl "$BASE/api/interviews?sharecode=$SC" \
       <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="renderDecisionLog()">🔄 刷新决策日志</button></div>
     </section>
 
+    <!-- 11.6 安全审计（隐藏面板：仅在开发者模式可见） -->
+    <section class="eval-section" id="eval-safety">
+      <h2 class="eval-section-title">🛡 安全审计（护栏拦截计数）</h2>
+      <p class="eval-section-sub">生成侧事实校验与提示词注入检测的累计拦截次数。简历虚构量化数字在本地校验后改为「[待核实]」；服务端注入尝试只降级为普通问题，不执行角色覆盖。计数仅用于自我核查，不代表系统可拦截所有风险。</p>
+      <div class="diag-log" id="safety-audit">
+        <div class="log-line"><span class="log-time">--:--:--</span><span class="log-msg">暂无拦截记录</span></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn btn-outline btn-sm" onclick="renderSafetyAudit(true)">🔄 刷新审计计数</button></div>
+    </section>
+
     <!-- 11. 诊断日志 -->
     <section class="eval-section" id="eval-log">
       <h2 class="eval-section-title">📝 运行时诊断日志</h2>
@@ -15579,7 +15589,9 @@ function buildMessages(text) {
   const suffix = typeof personaPromptSuffix === "function" ? personaPromptSuffix(activePersona()) : "";
   /* v89：长程记忆——历史薄弱维度注入系统提示，追问适度向该维度倾斜 */
   const focus = session.focusDim ? ` 候选人历史数据显示其在「${session.focusDim.name}」维度偏弱（近几场均分 ${session.focusDim.avg}），追问时适度向该维度倾斜：优先要求补充量化结果、追问边界条件与失败复盘。` : "";
-  const msgs = [{ role: "system", content: base + suffix + focus }];
+  /* v90：ReAct 纠偏指令只在触发分支时注入；正常轮转时 system 提示逐字不变。 */
+  const branchHint = (session.branch && session.branch.instruction) ? " " + session.branch.instruction : "";
+  const msgs = [{ role: "system", content: base + suffix + focus + branchHint }];
   for (const t of session.turns) {
     msgs.push({ role: "assistant", content: t.question });
     msgs.push({ role: "user", content: t.answer });
@@ -15628,6 +15640,57 @@ function planReason(speaker, keyword, notes, mode) {
   };
   return (reasons[speaker.id] || `由 ${speaker.name} 按当前模式（${mode}）追问深度`)
     + (session.focusDim ? `；长程记忆：本场向「${session.focusDim.name}」倾斜加压` : "");
+}
+
+/* ============================================================
+ * v90 · ReAct 条件分支（观察 → 思考 → 行动 → 观察）
+ *   旧版 speaker = SPEAKERS[turn % 3] 是连轴转流水线。现在先对上一轮回答
+ *   做「不会回答 / 偏题」判定，再决定：① 调知识库工具给更基础的提示（同 Agent
+ *   降级追问）；② 调压力面 Agent 介入（偏题且非压力模式）；③ 正常轮转。
+ *   每次分支都写进 session.decisions，开发者模式可见 Thought/Action/Observation。
+ * ============================================================ */
+const UNKNOWN_RE = /^(?:我)?(?:不(?:知道|清楚|了解|会|明白)|没(?:有)?(?:做过|接触过|了解|想过)|不太(?:清楚|了解|知道)|这个(?:不|没))/;
+
+function classifyAnswer(answer, question) {
+  const a = String(answer || "").trim();
+  const q = String(question || "");
+  if (UNKNOWN_RE.test(a) || (a.length <= 12 && !/\d/.test(a))) {
+    return { kind: "unknown", evidence: `回答「${a.slice(0, 18) || "空"}」显示知识断点，继续同难度追问只会得到空转` };
+  }
+  /* 偏题：与上一问的二字以上片段零重合、又无量化/技术名词支撑。 */
+  const pieces = (q.match(/[一-龥]{2,4}|[A-Za-z]{3,}/g) || []).map((x) => x.toLowerCase());
+  const hit = pieces.some((p) => a.toLowerCase().includes(p));
+  const grounded = /\d/.test(a) || (typeof SKILL_DICT !== "undefined" && SKILL_DICT.some((s) => a.includes(s)));
+  if (a.length >= 20 && !hit && !grounded) {
+    return { kind: "offtopic", evidence: `回答与上一问「${q.slice(0, 16)}」无词面重合且无量化/技术锚点，判为偏题` };
+  }
+  return { kind: "normal", evidence: "回答与目标问题相关，维持既定轮转策略" };
+}
+
+/** 知识库工具：用现有 KB 条目给一个更基础的台阶（本地同步，零网络）。 */
+function kbScaffold(keyword) {
+  const kw = String(keyword || "").slice(0, 4);
+  const pool = typeof KB !== "undefined" ? KB : [];
+  const hit = pool.find((e) => kw && (e.title + e.content + (e.tags || []).join("")).includes(kw.slice(0, 2)));
+  return hit
+    ? `先按「${hit.title.slice(0, 22)}」里的要点说一个最小版本：${hit.content.slice(0, 60)}……然后补一句你自己的项目里是怎么用的`
+    : `先把「${kw || "这个问题"}」拆成三步说：它解决什么问题 → 你做过哪一步 → 哪一步没掌握`;
+}
+
+/** 条件派发：返回真正执行追问的 Agent + 注入系统提示的策略指令。 */
+function decideRoute(baseSpeaker, cls, mode, keyword) {
+  if (cls.kind === "unknown") {
+    return { speaker: baseSpeaker, kind: cls.kind, hint: kbScaffold(keyword),
+      instruction: `【自我纠错·知识断点】候选人明确表示不会/不知道。不要直接换题或进入下一 Agent；先用知识库工具召回一个更基础的提示，把原问题拆成更小的台阶重新提问，要求候选人只回答最小可验证版本。`,
+      reason: `观察：${cls.evidence} → 思考：直接换题会丢失能力证据，降级追问可测出真实掌握边界 → 行动：调用 search_kb 取基础提示，由 ${baseSpeaker.name} 重问` };
+  }
+  if (cls.kind === "offtopic") {
+    const pressure = SPEAKERS.find((s) => s.id === "pressure") || baseSpeaker;
+    return { speaker: pressure, kind: cls.kind, hint: "",
+      instruction: `【自我纠错·偏题】候选人上一轮回答偏离问题。切换压力面 Agent 介入：先原话复述偏题点，给出一次收窄范围的二次机会，再追问「请用 30 字正面回答刚才的问题」。`,
+      reason: `观察：${cls.evidence} → 思考：偏题通常源于题意误读或回避，常规追问会继续漂移 → 行动：调度压力面 ${pressure.name} 做收窄追问（${mode} 模式下临时切换）` };
+  }
+  return { speaker: baseSpeaker, kind: cls.kind, hint: "", instruction: "", reason: "" };
 }
 
 function observerNote(answer) {
@@ -15801,11 +15864,34 @@ function sendMsg() {
     addTimeline("观察员", `⚓ 定位到 ${anchors.length} 个可追问锚点：${anchors.map(a => a.text).join(" / ")}`, "note");
   }
 
-  const speaker = SPEAKERS[turn % SPEAKERS.length];
+  /* v90：先观察上一轮回答，再条件派发（不再是 turn % 3 的连轴转流水线）。 */
+  const prevQ = session.turns.length ? (session.turns[session.turns.length - 1].question || "") : "";
+  const cls = classifyAnswer(text, prevQ);
+  const keyword = extractKeyword(text);
+  const baseSpeaker = SPEAKERS[turn % SPEAKERS.length];
+  const route = decideRoute(baseSpeaker, cls, session.mode, keyword);
+  const speaker = route.speaker;
+  session.branch = route;            // buildMessages / Mock 出题共用同一份决策
   turn++;
   setCurrentSpeaker(speaker.name);
-  const keyword = extractKeyword(text);
-  const notes = observerNote(text);
+  let notes = observerNote(text);
+  if (cls.kind !== "normal") {
+    notes += `；${cls.evidence}`;
+    addTimeline("策略纠偏", `🔁 ${route.reason}`, "note");
+    logAgentDecision({
+      stage: "策略纠偏",
+      observe: cls.evidence,
+      thought: route.reason.split(" → 思考：")[1]?.split(" → 行动：")[0] || route.reason,
+      action: route.reason.split(" → 行动：")[1] || route.reason,
+      confidence: cls.kind === "unknown" ? 88 : 82,
+    });
+    if (cls.kind === "unknown") {
+      addTimeline("知识库工具", `🔧 search_kb("${keyword}") → 基础提示已召回`, "tool");
+      logAgentDecision({ stage: "工具调用", observe: "知识断点，常规追问无效",
+        thought: "先用知识库召回基础提示，把问题拆成最小可验证台阶",
+        action: `search_kb("${keyword}") → ${route.hint.slice(0, 40)}` });
+    }
+  }
   if (llm || fmApi.backendReady()) { sendMsgReal(text, speaker, keyword, notes, anchors); return; }
   /* v42b：演练开关只在真实通道有意义。若此刻本就是本地模式，
    * 如实告知而不是让开关一直挂着不触发——否则「开了没反应」比故障更伤信任。 */
@@ -15875,7 +15961,10 @@ function sendMsgMock(text, speaker, keyword, notes, anchors) {
   setTimeout(() => {
     if (gen !== roundGen) { hideTyping(); return; }   // v50：新一轮已开始，别再冒气泡
     hideTyping();               // v24：流式气泡接管
-    const question = pickQuestion(mode, turn, keyword, speaker);
+    /* v90：触发知识断点分支时，用工具召回的基础提示改写追问（真实通道由 system 指令完成） */
+    const question = (session.branch && session.branch.kind === "unknown" && session.branch.hint)
+      ? `我们把「${keyword}」拆小一点：${session.branch.hint}`
+      : pickQuestion(mode, turn, keyword, speaker);
     const bubble = document.createElement("div");
     bubble.className = "msg msg-ai";
     bubble.dataset.turn = String(turn - 1);   // v28：与 session.turns 下标对齐，供实时批注定位
@@ -17878,6 +17967,16 @@ function buildEvidence(turns) {
   });
 }
 
+/** v90：服务端把声学特征计入评分后，在报告里明示修正值与实测证据。 */
+function voiceFusionCard(f) {
+  if (!f || !f.applied) return "";
+  const parts = [];
+  if (f.expression_delta) parts.push(`语言表达 ${f.expression_delta > 0 ? "+" : ""}${f.expression_delta}`);
+  if (f.stress_delta) parts.push(`抗压表现 ${f.stress_delta > 0 ? "+" : ""}${f.stress_delta}`);
+  const evidence = [f.stress_signal || "", ...(f.signals || [])].filter(Boolean).map(esc).join("；");
+  return `<div class="notice-info">🎯 声学特征已计入评分：${esc(parts.join(" / ") || "有实测信号")} 分（${evidence}）</div>`;
+}
+
 function buildPlan(dims) {
   const sorted = [...dims].sort((a, b) => a.score - b.score).slice(0, 3);
   const plan = [];
@@ -18360,6 +18459,7 @@ async function renderReport(force) {
     ${degradeLogCard(session.degradeLog)}
     ${typeof personaFitCard === "function" ? personaFitCard(dims, typeof activePersona === "function" ? activePersona() : null) : ""}
     ${rhythmCard(rhythm)}
+    ${voiceFusionCard(backendPayload && backendPayload.voice_fusion)}
     ${narrative ? `<div class="notice-llm">🧭 教练总评：${esc(narrative)}</div>` : ""}
     <div class="pane-title" style="margin-top:18px">评分证据（引用你的真实回答）</div>
     <div id="evidence">${evidence.map(e => `
@@ -22383,14 +22483,30 @@ async function optimizeWithLLM() {
     await streamChat([
       { role: "system", content: `你是资深简历顾问。请对用户简历做以下分析并用 Markdown 输出：
 ## 总体评价（2 句话）
-## 逐条改写（每条给出原文→问题→改写后，改写后必须包含量化数据占位符）
+## 逐条改写（每条给出原文→问题→改写后；原文已有的量化数据原样保留，原文没有的写成「[请填入真实数值]」，严禁编造任何数字、公司名或学校名）
 ## 缺失的关键要素
 ## 针对目标岗位的建议（如果有 JD 则结合）` },
       { role: "user", content: `简历原文：\n${text}\n\n${matchResult ? "目标岗位缺口：" + matchResult.gaps.join("、") : ""}` },
     ], piece => { if (!full) dropSkel(); full += piece; stream.textContent = full; }, ctrl.signal);
     dropSkel();
+    /* v90 护栏：改写稿里出现原文没有的量化数字 → 就地打回为待核实占位。
+     * 模型输出先流式渲染，最终落屏前做事实一致性校验，审计计数进开发者面板。 */
+    const check = factCheckResume(text, full);
+    if (!check.ok) {
+      full = check.corrected;
+      stream.textContent = full;
+      const warn = document.createElement("div");
+      warn.className = "notice notice-info";
+      warn.textContent = `🛡 事实校验拦截 ${check.fabricated.length} 处原文没有的量化数字，已改为「[待核实]」：${check.fabricated.join("、")}。请填入真实数值后再使用。`;
+      stream.parentNode.insertBefore(warn, stream.nextSibling);
+      if (typeof safetyAudit !== "undefined") {
+        safetyAudit.resumeFabrication += check.fabricated.length;
+        if (typeof logDev === "function") logDev("warn", `简历护栏：拦截虚构量化 ${check.fabricated.length} 处`);
+        if (typeof renderSafetyAudit === "function") renderSafetyAudit();
+      }
+    }
     stream.textContent = full;
-    toast("深度改写完成");
+    toast(check.ok ? "深度改写完成" : "改写完成（已拦截虚构数据，请核实）");
   } catch (e) {
     toast("模型调用失败：" + e.message);
     target.innerHTML = `<div class="notice notice-info">模型调用失败（${e.message}），已展示规则引擎分析结果。</div>`;
@@ -22398,6 +22514,27 @@ async function optimizeWithLLM() {
   } finally {
     btn.disabled = false; btn.textContent = "🤖 用真实模型深度改写";
   }
+}
+
+/* ============================================================
+ * v90 · 简历润色事实一致性护栏（本地确定性，零请求）
+ *   规则：改写稿允许保留原文已有的量化数字；原文没有的数字一律视为潜在虚构，
+ *   落屏前替换为 [待核实]。不判断「数字是否合理」——那需要事实库，这里只做
+ *   「是否来自原文」的可核查比对，避免把护栏包装成万能检测器。
+ * ============================================================ */
+const RESUME_METRIC_RE = /\d+(?:\.\d+)?\s*(?:%|％|倍|万|亿|qps|QPS|ms|毫秒|秒|分钟|小时|人|天|个|GB|MB|TB)/g;
+function factCheckResume(original, polished) {
+  const src = String(original || "");
+  const out = String(polished || "");
+  const allowed = new Set((src.match(RESUME_METRIC_RE) || []).map((x) => x.replace(/\s+/g, "").toLowerCase()));
+  const fabricated = [];
+  const corrected = out.replace(RESUME_METRIC_RE, (m) => {
+    const key = m.replace(/\s+/g, "").toLowerCase();
+    if (allowed.has(key)) return m;
+    fabricated.push(m.trim());
+    return "[待核实]";
+  });
+  return { ok: fabricated.length === 0, fabricated, corrected };
 }
 
 /* ============================================================
@@ -24625,6 +24762,36 @@ function renderDecisionLog() {
     </div>`;
   }).join("");
   box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- v90 · 安全审计计数（隐藏面板） ----------
+ * 本地计数：简历事实校验拦截。服务端计数：提示词注入拦截 / 引用不实打回。
+ * 只统计「明确触发的护栏」，不把普通降级或模型拒答算成拦截，避免虚报。 */
+const safetyAudit = { resumeFabrication: 0, offTopicBlocked: 0, privacyBlocked: 0, injectionBlocked: 0 };
+function renderSafetyAudit(refreshRemote) {
+  const box = $("safety-audit");
+  if (!box) return;
+  const row = (label, n, note) =>
+    `<div class="log-line"><span class="log-msg">${escHtml(label)}：<b>${n}</b> 次　<span class="log-time">${escHtml(note)}</span></span></div>`;
+  box.innerHTML =
+    row("简历虚构量化数字（本地事实校验）", safetyAudit.resumeFabrication, "改为 [待核实]，不落进正式简历") +
+    row("跑题/引用不实打回（服务端）", safetyAudit.offTopicBlocked, "无引用依据的回答不写入知识库答复") +
+    row("隐私信息输出拦截（本地）", safetyAudit.privacyBlocked, "PII 脱敏预览零请求") +
+    row("提示词注入降级（服务端）", safetyAudit.injectionBlocked, "角色覆盖指令不进入模型决策");
+  /* 服务端计数只在后端在线时拉取，失败保持本地快照——面板永不因网络错误变空白。 */
+  try {
+    if (refreshRemote && typeof fmApi !== "undefined" && fmApi.backendReady()) {
+      fetch(fmApi.q("/api/safety/audit"))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (!j) return;
+          safetyAudit.injectionBlocked = j.injection_blocked || 0;
+          safetyAudit.offTopicBlocked = j.groundedness_rejects || 0;
+          renderSafetyAudit(false);
+        })
+        .catch(() => {});
+    }
+  } catch (e) {}
 }
 
 /* ---------- 环境检测 ---------- */
@@ -28288,6 +28455,7 @@ async function sendAiAssistant() {
       }, ctrl.signal);
       if (bubble) aiStreamDone(bubble, full);
       aiCitationLine(cites);
+      aiGroundedBadge(q, full);
       aiScrollToAnswer(bubble);
     } catch (e) {
       if (bubble) {
@@ -28375,6 +28543,32 @@ function aiCitationLine(list) {
     .map((c, i) => `[${i + 1}] ${escHtml(c.title || c.source || "")}`).join(" · ")}</span>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
+}
+
+/** v90：引用核验徽标——答案落屏后异步向服务端核对数字/[n] 引用是否真来自检索文档。 */
+function aiGroundedBadge(question, answer) {
+  const box = $("ai-assistant-messages");
+  if (!box || typeof fmApi === "undefined" || !fmApi.backendReady()) return;
+  fetch(fmApi.q("/api/kb/grounded"), {
+    method: "POST", headers: fmApi.authHeaders(),
+    body: JSON.stringify({ question, answer, k: 5 }),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j) return;
+      const div = document.createElement("div");
+      div.className = "ai-actions ai-cite";
+      div.innerHTML = j.supported
+        ? `<span style="font-size:11.5px">✅ 引用核验通过：${j.checked_claims} 处数字/引用均可在命中资料中回溯</span>`
+        : `<span style="font-size:11.5px;color:var(--red)">⚠️ 引用核验未通过：${(j.missing_numbers || []).join("、") || ""}${(j.bad_citations || []).length ? " 引用编号越界" : ""} —— 本条回答应打回重写，勿直接引用</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      if (typeof safetyAudit !== "undefined") {
+        if (!j.supported) safetyAudit.offTopicBlocked += 1;
+        if (typeof renderSafetyAudit === "function") renderSafetyAudit();
+      }
+    })
+    .catch(() => {});
 }
 
 function aiLocalAnswer(q) {
@@ -29031,6 +29225,11 @@ const fmApi = {
         match_score: match ? match.matchScore : null,
         code_score: typeof sess.codeScore === "number" ? sess.codeScore : null,
         match_gaps: match && match.gaps ? match.gaps : [],
+        /* v90：语音声学特征（语速/停顿/口头禅密度）随报告请求入服务端评分引擎。
+         * rhythmSummary 在没有语音样本时返回 {hasData:false}，后端据此保持中性。 */
+        voice_features: (typeof rhythmSummary === "function"
+          ? rhythmSummary((sess.voiceSegments || []).slice())
+          : { hasData: false }),
       }),
     });
     if (!rep.ok) throw new Error("报告生成失败 HTTP " + rep.status);

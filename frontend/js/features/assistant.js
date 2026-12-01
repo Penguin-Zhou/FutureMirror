@@ -152,6 +152,7 @@ async function sendAiAssistant() {
       }, ctrl.signal);
       if (bubble) aiStreamDone(bubble, full);
       aiCitationLine(cites);
+      aiGroundedBadge(q, full);
       aiScrollToAnswer(bubble);
     } catch (e) {
       if (bubble) {
@@ -239,6 +240,32 @@ function aiCitationLine(list) {
     .map((c, i) => `[${i + 1}] ${escHtml(c.title || c.source || "")}`).join(" · ")}</span>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
+}
+
+/** v90：引用核验徽标——答案落屏后异步向服务端核对数字/[n] 引用是否真来自检索文档。 */
+function aiGroundedBadge(question, answer) {
+  const box = $("ai-assistant-messages");
+  if (!box || typeof fmApi === "undefined" || !fmApi.backendReady()) return;
+  fetch(fmApi.q("/api/kb/grounded"), {
+    method: "POST", headers: fmApi.authHeaders(),
+    body: JSON.stringify({ question, answer, k: 5 }),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j) return;
+      const div = document.createElement("div");
+      div.className = "ai-actions ai-cite";
+      div.innerHTML = j.supported
+        ? `<span style="font-size:11.5px">✅ 引用核验通过：${j.checked_claims} 处数字/引用均可在命中资料中回溯</span>`
+        : `<span style="font-size:11.5px;color:var(--red)">⚠️ 引用核验未通过：${(j.missing_numbers || []).join("、") || ""}${(j.bad_citations || []).length ? " 引用编号越界" : ""} —— 本条回答应打回重写，勿直接引用</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      if (typeof safetyAudit !== "undefined") {
+        if (!j.supported) safetyAudit.offTopicBlocked += 1;
+        if (typeof renderSafetyAudit === "function") renderSafetyAudit();
+      }
+    })
+    .catch(() => {});
 }
 
 function aiLocalAnswer(q) {

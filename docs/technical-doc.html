@@ -451,7 +451,7 @@
     <li><a href="#ch3"><span class="toc-t">系统架构设计</span><span class="toc-d">整体架构 / 模块 / 数据流 / 降级 / 选型论证</span></a></li>
     <li><a href="#ch4"><span class="toc-t">AI 技术方案</span><span class="toc-d">LLM / Agent / RAG / 多模态 / 安全 / MCP / 评估闭环</span></a></li>
     <li><a href="#ch5"><span class="toc-t">核心功能实现</span><span class="toc-d">8 个业务模块</span></a></li>
-    <li><a href="#ch6"><span class="toc-t">测试与部署</span><span class="toc-d">3294 + 106 项测试 / 3 种部署</span></a></li>
+    <li><a href="#ch6"><span class="toc-t">测试与部署</span><span class="toc-d">3336 + 120 项测试 / 3 种部署</span></a></li>
     <li><a href="#ch7"><span class="toc-t">核心算法详解与原创性论证</span><span class="toc-d">三大算法 / 校准实证 / 模板差异化</span></a></li>
     <li><a href="#ch8"><span class="toc-t">总结与展望</span><span class="toc-d">已完成 / 边界 / 规划</span></a></li>
     <li><a href="#ch9"><span class="toc-t">附录</span><span class="toc-d">配置 / 账号 / 代码索引 / 交付清单</span></a></li>
@@ -524,7 +524,7 @@
     <div class="stat"><div class="stat-num">5</div><div class="stat-label">协作 Agent</div></div>
     <div class="stat"><div class="stat-num">24</div><div class="stat-label">岗位数据库</div></div>
     <div class="stat"><div class="stat-num">40</div><div class="stat-label">面经知识库</div></div>
-    <div class="stat"><div class="stat-num">3294</div><div class="stat-label">前端自动化断言</div></div>
+    <div class="stat"><div class="stat-num">3336</div><div class="stat-label">前端自动化断言</div></div>
   </div>
 
   <table>
@@ -538,8 +538,8 @@
       <tr><td>面经知识库</td><td>40 条</td><td>全部人工合成，含 <code>source</code> 字段可溯源</td></tr>
       <tr><td>题库</td><td>60 题 / 5 分类 + 编程题 10 道</td><td>SQL / 网络 / 操作系统 / 算法 / STAR；编程题内置用例、提示与参考解</td></tr>
       <tr><td>MCP 工具</td><td>3 个</td><td><code>search_job_db</code> / <code>fetch_interview_experience</code> / <code>schedule_mock</code></td></tr>
-      <tr><td>前端自动化断言</td><td>3294 项</td><td>单文件版 + 模块版 jsdom 测试（58 套）</td></tr>
-      <tr><td>后端单元测试</td><td>106 项</td><td>pytest 冒烟 + 鉴权 + 评分引擎 + 限流 + LLM 增强 + 代码检测通道 + MCP Server 协议</td></tr>
+      <tr><td>前端自动化断言</td><td>3336 项</td><td>单文件版 + 模块版 jsdom 测试（58 套）</td></tr>
+      <tr><td>后端单元测试</td><td>120 项</td><td>pytest 冒烟 + 鉴权 + 评分引擎 + 限流 + LLM 增强 + 代码检测通道 + MCP Server 协议</td></tr>
       <tr><td>部署形态</td><td>3 种</td><td>单文件 / 模块版 / FastAPI 同源后端</td></tr>
     </tbody>
   </table>
@@ -795,7 +795,7 @@
       <tr><td>组件化 / 模块边界</td><td>47 个模块按「core / data / features / dev」四层划分，由 <code>build-manifest.json</code> 声明加载顺序</td><td><code>npm run build:demo</code></td></tr>
       <tr><td>代码规范（ESLint）</td><td>ESLint 10 扁平配置；因模块共享同一全局作用域，用 <code>gen-eslint-globals.js</code> 从源码自动提取 751 个共享符号做白名单，<code>no-undef</code> 仍然有效</td><td><code>npm run lint</code> → 0 error</td></tr>
       <tr><td>格式化（Prettier）</td><td>Prettier 3 托管脚本层与配置层；前端源码因 <code>build-manifest</code> 行号基准与格式敏感断言而不纳入重排，理由写在 <code>.prettierignore</code> 注释里</td><td><code>npm run format:check</code></td></tr>
-      <tr><td>类型约束（TypeScript）</td><td>不引入编译步骤，改用 <code>jsconfig.json</code> + JSDoc + <code>types/models.d.ts</code>：编辑器内获得补全与跳转，运行时契约由 3294 条断言与后端 Pydantic 模型双向保证</td><td><code>npm run verify</code></td></tr>
+      <tr><td>类型约束（TypeScript）</td><td>不引入编译步骤，改用 <code>jsconfig.json</code> + JSDoc + <code>types/models.d.ts</code>：编辑器内获得补全与跳转，运行时契约由 3336 条断言与后端 Pydantic 模型双向保证</td><td><code>npm run verify</code></td></tr>
       <tr><td>状态管理（Zustand 等）</td><td>自研 <code>store</code>（约 30 行）：<code>sessionStorage</code> 优先、<code>localStorage</code> 回落，键名按用户 id 加前缀实现数据隔离</td><td>切换账号后数据不串号</td></tr>
     </tbody>
   </table>
@@ -915,6 +915,18 @@
     </tbody>
   </table>
 
+  <div class="callout">
+    <strong>v90 · CoT 两阶段评语与 Prompt 版本管理</strong>
+    模型集成不改变分数来源：确定性引擎先出分，LLM 只补文字。评语生成改为两阶段 CoT——
+    第一步 <code>_SYSTEM_DRAFT</code> 逐维写「原文证据 + 主要缺口」（明确禁止打分与建议），
+    第二步 <code>_SYSTEM_FINAL</code> 带着草稿回看原文、核对证据后再定稿；草稿超时 10s、结构与数量校验，
+    任一步失败即回归单阶段 V2，评分链路零阻塞。报告的 <code>scoring.prompt_version</code> 如实标注
+    <code>v3-cot-two-pass</code> / <code>v2-single-pass</code>，草稿随 <code>draft_analyses</code> 落盘可查。
+    完整 V1（空泛虚高）→ V2（规则约束 + 字数上限 + 不可信回退）→ V3（先证据后定稿）迭代记录见
+    <code>prompts/CHANGELOG.md</code>。<strong>诚实声明</strong>：本机无 GPU 算力，未做 LoRA 微调，
+    不宣称拥有「自带微调模型」；对外只展示可复现的 Prompt 工程与双引擎对拍证据。
+  </div>
+
   <h2>4.2 Agent / 工作流设计</h2>
   <p>本节为总览；算法级细节（两层调度 / 连环追问状态机 / SSE 事件协议 / 与模板轮转的差异）见 <strong>7.1 多 Agent 协作调度算法</strong>。</p>
 
@@ -1005,6 +1017,15 @@
       <tr><td><strong>混合检索</strong></td><td>两路互补</td><td>需处理分数归一与融合权重</td><td>✅ <strong>采用</strong></td></tr>
     </tbody>
   </table>
+
+  <div class="callout">
+    <strong>v90 · 检索质量口径与幻觉检测</strong>
+    50 题评测集（<code>docs/rag-eval.json</code>）除 Recall@K / MRR 外，结果文件同时落盘 <code>hitRateAt1/3/5</code>——
+    命中率 = 标准文档进入 TopK 的题数占比；混合检索 Hit Rate@1 = 96%、@3 = 100%（BM25 单路 @1 = 94%）。
+    生成侧新增<strong>引用核验小 Agent</strong>（<code>assistant.groundedness_check</code>）：答案中的带单位数字与三位以上裸数字必须能在命中文档原文逐字回溯，
+    <code>[n]</code> 引用编号不得越界；任一不成立标为「引用核验未通过 · 应打回重写」并计入安全审计。
+    这是<strong>可机器核实的硬约束</strong>，不冒充语义忠实度判定——文档如实说明其边界。
+  </div>
 
   <h3>4.3.2 六阶段架构</h3>
   <table>
@@ -1102,6 +1123,28 @@
     </tbody>
   </table>
 
+  <h3>4.4.1 声学特征 → 评分融合（v90 · 特征级多模态）</h3>
+  <p>
+    早期版本只在报告里<strong>展示</strong>语速与停顿（<code>explain.js · rhythmSummary</code>），评分仍靠文本推断。
+    本版把转写时间戳算出的<strong>非文本声学特征</strong>作为硬性证据送进确定性评分引擎
+    （<code>ReportIn.voice_features</code> → <code>scoring.voice_adjustments</code>），形成「文本主证据 + 声学加权证据」的双通道：
+  </p>
+  <table>
+    <thead><tr><th style="width:24%">实测特征</th><th style="width:36%">进入评分的判据</th><th>有界修正 / 证据呈现</th></tr></thead>
+    <tbody>
+      <tr><td>语速（字/分）</td><td>&lt;140 偏慢 / &gt;320 偏快</td><td>语言表达 −4 / −3，评语附实测值</td></tr>
+      <tr><td>2 秒以上停顿次数</td><td>≥2 次</td><td>语言表达最多 −5，评语注明次数</td></tr>
+      <tr><td>口头禅密度（‰）</td><td>&gt;8‰</td><td>语言表达 −3，与原文本口头禅计数叠加但分别封顶</td></tr>
+      <tr><td>语速轨迹（前半场 → 后半场）</td><td>降幅 ≥35% / 18–35%</td><td><strong>抗压表现 −7 / −3</strong>，报告写明「语速 180→90 字/分，追问后明显降速」——矛盾证据来自音频时间戳，不是模型猜测</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>边界与诚信</strong>：所有修正封顶（单维 ≤9 分），音频原始流不上传，只传由浏览器本地计算的 7 个标量；
+    <code>hasData=false</code>（未开麦）时全部修正为 0，评分与前端引擎逐位一致，已有 71 项双引擎对拍不受影响。
+    语音是加权证据而非唯一判据——不会因语速慢就判「能力差」，只作为「表达节奏 / 临场反应」的可核查补充。
+    单元测试 <code>tests/test_voice_fusion.py</code> 固化了无数据中性、骤降惩罚、封顶与不伪造信号四条不变量。
+  </div>
+
   <div class="callout warn">
     <strong>为什么本版只做「轻量视觉状态监测」</strong>
     核心模态仍是语音（覆盖 90% 场景），白板识别等图像理解属后续规划。新增摄像头刻意只做<strong>实时状态监测</strong>（在场 / 专注），由 <code>face-api.js</code> 在浏览器本地推理，<strong>原始帧不出浏览器</strong>，仅发结构化结果给后端聚合，并在评估报告中以「在场率 / 专注率 / 采样次数」呈现——补齐「面试状态可视化」却不触隐私红线。
@@ -1119,6 +1162,9 @@
       <tr><td>输出约束</td><td>Prompt 层面约束「只输出一个问题」</td><td>减少无关输出</td></tr>
       <tr><td>边界声明</td><td>开发者模式「已知边界」区块，6 条诚实说明</td><td>不夸大能力</td></tr>
       <tr><td>诊断日志</td><td>关键操作记录最近 100 条，仅内存不上传</td><td>问题可追溯</td></tr>
+      <tr><td><strong>生成侧事实护栏（v90）</strong></td><td>简历改写 Prompt 禁止编造数字；落屏前 <code>factCheckResume()</code> 比对原文，原文未出现的量化指标（% / QPS / ms / GB 等）就地替换为「[待核实]」</td><td>防止 AI 替候选人虚构简历数据</td></tr>
+      <tr><td><strong>提示词注入降级（v90）</strong></td><td>服务端 <code>detect_injection()</code> 识别「忽略上述 / system prompt / 角色替换」等模式，system 消息追加护栏指令，攻击文本降级为普通问题</td><td>不执行规则覆盖，不泄露系统提示</td></tr>
+      <tr><td><strong>安全审计面板（v90）</strong></td><td>开发者模式隐藏区块：虚构数据拦截 / 跑题打回 / 隐私拦截 / 注入降级累计计数，服务端计数经 <code>/api/safety/audit</code> 只读拉取</td><td>让评委看到「AI 不乱说话」是可计数的</td></tr>
     </tbody>
   </table>
 
@@ -1173,6 +1219,15 @@
   </p>
   <p>
     接入配置（Claude Desktop / Cursor 的 <code>mcpServers</code>）：<code>{"mcpServers": {"futuremirror": {"command": "python3", "args": ["&lt;仓库路径&gt;/backend/mcp_server.py"]}}}</code>。stdio 会话实测：initialize 握手 → tools/list 返回双工具 schema → tools/call 检索与评分返回真实结果，链路随仓库测试覆盖（<code>backend/tests/test_mcp_server.py</code>，协议分发 / 工具实现 / 错误路径 9 项单测）。开发者模式内的「MCP 实时控制台」仍保留——它演示<strong>浏览器内</strong>的协议链路，与本节的<strong>跨进程</strong>真实 Server 互补，分别面向访客演示与 Agent 生态复用。
+  </p>
+
+  <p>
+    <strong>v90 · 新增 SSE 传输</strong>：同一份 <code>handle()</code> 协议分发同时挂在 FastAPI 上——
+    <code>GET /api/mcp/sse</code> 建立流并下发回传地址 <code>POST /api/mcp/messages?session_id=…</code>，
+    响应以 <code>event: message</code> 帧推回。stdio 与 SSE 共用工具实现，不是两套逻辑；
+    因此远程 MCP 客户端（支持 HTTP/SSE 传输者）无需本地进程也能调用同一组工具。
+    <strong>证据边界</strong>：stdio 会话已逐条实测并落测试；SSE 是新增传输层，本机未安装 Claude Desktop / Cursor，
+    故<strong>没有外部客户端录屏</strong>——文档不虚构这类证据，给出可复现的 curl / TestClient 验证步骤代替。
   </p>
 
   <h2>4.7 可解释评分引擎</h2>
@@ -1256,7 +1311,7 @@
       </tr>
       <tr>
         <td><strong>L2 回归防线</strong></td>
-        <td>3294 + 106 项自动化断言；<code>npm run validate</code> / <code>pytest -q</code> 任一失败返回非零退出码</td>
+        <td>3336 + 120 项自动化断言；<code>npm run validate</code> / <code>pytest -q</code> 任一失败返回非零退出码</td>
         <td>任何 Prompt / 规则 / 检索参数变更，先过测试再合入</td>
       </tr>
       <tr>
@@ -1384,7 +1439,7 @@
       <tr><td>jsdom 集成测试</td><td>jsdom</td><td>58 文件 / 3294 项</td><td>v15–v89 + beta1 向量检索，覆盖所有功能模块、体验层 UX Kit、动态层、可解释性层与移动端适配</td></tr>
       <tr><td>模块版启动测试</td><td>jsdom</td><td>28 项</td><td>拆分后的模块版能否独立启动</td></tr>
       <tr><td>后端集成测试</td><td>TestClient</td><td>—</td><td>API 契约一致性</td></tr>
-      <tr><td><strong>合计</strong></td><td>—</td><td><strong>3294 + 106</strong></td><td>全部通过</td></tr>
+      <tr><td><strong>合计</strong></td><td>—</td><td><strong>3336 + 106</strong></td><td>全部通过</td></tr>
     </tbody>
   </table>
 
@@ -1516,6 +1571,45 @@ cd frontend && python -m http.server 5173
 }
 // 置信度：min(95, 60 + turn * 6) —— 轮次越多，画像越全，决策越自信</pre>
   <p>每次派发都会在面试间右侧时间线写一行<strong>决策理由 + 置信度</strong>，例如「📋 决策：技术关键词「Redis 缓存一致」 + 缺量化 → 技术面试官深挖原理（置信度 78%）」。<strong>Agent 的每次「换人」都有据可查</strong>——这是 Agent 决策过程的透明化，不是装饰。</p>
+
+  <h3>7.1.2.1 v90 状态机：从「两层轮转」到「条件分支 + 自我纠错」</h3>
+  <p>
+    两层调度解决「派谁发言」，但仍是<strong>有向无环的流水线</strong>：候选人回答「我不知道」时，系统照旧换人问下一题，能力证据白白丢失。
+    v90 在内容层之上加了一个<strong>可回边的状态机</strong>——每次回答先由观察态分类，触发分支时重新生成追问，形成闭环控制：
+  </p>
+  <svg viewBox="0 0 660 300" width="100%" style="max-width:660px;height:auto;border:1px solid #D8D2BF;background:#F4F1E8" role="img" aria-label="Agent 条件分支状态机图">
+    <defs>
+      <marker id="arw" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1C1913"/></marker>
+    </defs>
+    <g font-family="system-ui,sans-serif" font-size="12" fill="#1C1913">
+      <rect x="20" y="112" width="110" height="44" fill="#FFFFFF" stroke="#1C1913"/>
+      <text x="75" y="131" text-anchor="middle">观察态 O</text><text x="75" y="147" text-anchor="middle" font-size="10">classifyAnswer</text>
+      <rect x="190" y="112" width="110" height="44" fill="#FFFFFF" stroke="#1C1913"/>
+      <text x="245" y="131" text-anchor="middle">决策态 T</text><text x="245" y="147" text-anchor="middle" font-size="10">decideRoute</text>
+      <rect x="410" y="20" width="220" height="46" fill="#FFFFFF" stroke="#BE3A1E"/>
+      <text x="520" y="39" text-anchor="middle">知识断点 → search_kb 工具态</text><text x="520" y="55" text-anchor="middle" font-size="10">同 Agent 降级追问（更基础台阶）</text>
+      <rect x="410" y="114" width="220" height="46" fill="#FFFFFF" stroke="#1C1913"/>
+      <text x="520" y="133" text-anchor="middle">正常 → 轮转骨架</text><text x="520" y="149" text-anchor="middle" font-size="10">HR → 技术 → 压力面（按模式）</text>
+      <rect x="410" y="208" width="220" height="46" fill="#FFFFFF" stroke="#BE3A1E"/>
+      <text x="520" y="227" text-anchor="middle">偏题 → 压力面介入态</text><text x="520" y="243" text-anchor="middle" font-size="10">原话复述偏题点 + 30 字收窄重答</text>
+      <path d="M130,134 H185" stroke="#1C1913" marker-end="url(#arw)"/>
+      <path d="M300,126 Q355,60 405,43" stroke="#BE3A1E" marker-end="url(#arw)"/>
+      <path d="M300,134 H405" stroke="#1C1913" marker-end="url(#arw)"/>
+      <path d="M300,146 Q355,220 405,231" stroke="#BE3A1E" marker-end="url(#arw)"/>
+      <text x="337" y="82" font-size="10" fill="#BE3A1E">unknown</text>
+      <text x="340" y="128" font-size="10">normal</text>
+      <text x="337" y="200" font-size="10" fill="#BE3A1E">offtopic</text>
+      <path d="M410,43 Q300,10 100,30 Q10,40 18,108" stroke="#BE3A1E" stroke-dasharray="4 3" marker-end="url(#arw)"/>
+      <path d="M410,231 Q300,290 100,280 Q12,272 18,160" stroke="#BE3A1E" stroke-dasharray="4 3" marker-end="url(#arw)"/>
+      <text x="72" y="24" font-size="10" fill="#BE3A1E">Observation：带基础提示 / 收窄答案回到观察态</text>
+      <text x="20" y="292" font-size="10">虚线 = 自我纠错回边；决策日志（开发者模式）逐条记录 O → T → A → 新 O。</text>
+    </g>
+  </svg>
+  <div class="callout">
+    <strong>可核查性</strong>：每次分支都调用 <code>logAgentDecision({stage:"策略纠偏", observe, thought, action})</code>，
+    在开发者模式以「👁 观察 → 💡 思考 → ⚙️ 行动」三段渲染，并在面试时间线同步一行带理由的说明。
+    这不是预设 if-else 的「假自主」——分支的<strong>输入是当前回答的语义特征</strong>，输出是<strong>下一个 Agent 与下一道题的生成指令</strong>，且允许回边重问。
+  </div>
 
   <h3>7.1.3 连环追问：从「轮转」到「连续决策」</h3>
   <p>检测到技术关键词时，有 35% 概率触发连环追问——连续 2 轮深挖同一技术点，模拟真实技术面试官的追击：</p>

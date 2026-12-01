@@ -159,14 +159,30 @@ async function optimizeWithLLM() {
     await streamChat([
       { role: "system", content: `你是资深简历顾问。请对用户简历做以下分析并用 Markdown 输出：
 ## 总体评价（2 句话）
-## 逐条改写（每条给出原文→问题→改写后，改写后必须包含量化数据占位符）
+## 逐条改写（每条给出原文→问题→改写后；原文已有的量化数据原样保留，原文没有的写成「[请填入真实数值]」，严禁编造任何数字、公司名或学校名）
 ## 缺失的关键要素
 ## 针对目标岗位的建议（如果有 JD 则结合）` },
       { role: "user", content: `简历原文：\n${text}\n\n${matchResult ? "目标岗位缺口：" + matchResult.gaps.join("、") : ""}` },
     ], piece => { if (!full) dropSkel(); full += piece; stream.textContent = full; }, ctrl.signal);
     dropSkel();
+    /* v90 护栏：改写稿里出现原文没有的量化数字 → 就地打回为待核实占位。
+     * 模型输出先流式渲染，最终落屏前做事实一致性校验，审计计数进开发者面板。 */
+    const check = factCheckResume(text, full);
+    if (!check.ok) {
+      full = check.corrected;
+      stream.textContent = full;
+      const warn = document.createElement("div");
+      warn.className = "notice notice-info";
+      warn.textContent = `🛡 事实校验拦截 ${check.fabricated.length} 处原文没有的量化数字，已改为「[待核实]」：${check.fabricated.join("、")}。请填入真实数值后再使用。`;
+      stream.parentNode.insertBefore(warn, stream.nextSibling);
+      if (typeof safetyAudit !== "undefined") {
+        safetyAudit.resumeFabrication += check.fabricated.length;
+        if (typeof logDev === "function") logDev("warn", `简历护栏：拦截虚构量化 ${check.fabricated.length} 处`);
+        if (typeof renderSafetyAudit === "function") renderSafetyAudit();
+      }
+    }
     stream.textContent = full;
-    toast("深度改写完成");
+    toast(check.ok ? "深度改写完成" : "改写完成（已拦截虚构数据，请核实）");
   } catch (e) {
     toast("模型调用失败：" + e.message);
     target.innerHTML = `<div class="notice notice-info">模型调用失败（${e.message}），已展示规则引擎分析结果。</div>`;
@@ -174,6 +190,27 @@ async function optimizeWithLLM() {
   } finally {
     btn.disabled = false; btn.textContent = "🤖 用真实模型深度改写";
   }
+}
+
+/* ============================================================
+ * v90 · 简历润色事实一致性护栏（本地确定性，零请求）
+ *   规则：改写稿允许保留原文已有的量化数字；原文没有的数字一律视为潜在虚构，
+ *   落屏前替换为 [待核实]。不判断「数字是否合理」——那需要事实库，这里只做
+ *   「是否来自原文」的可核查比对，避免把护栏包装成万能检测器。
+ * ============================================================ */
+const RESUME_METRIC_RE = /\d+(?:\.\d+)?\s*(?:%|％|倍|万|亿|qps|QPS|ms|毫秒|秒|分钟|小时|人|天|个|GB|MB|TB)/g;
+function factCheckResume(original, polished) {
+  const src = String(original || "");
+  const out = String(polished || "");
+  const allowed = new Set((src.match(RESUME_METRIC_RE) || []).map((x) => x.replace(/\s+/g, "").toLowerCase()));
+  const fabricated = [];
+  const corrected = out.replace(RESUME_METRIC_RE, (m) => {
+    const key = m.replace(/\s+/g, "").toLowerCase();
+    if (allowed.has(key)) return m;
+    fabricated.push(m.trim());
+    return "[待核实]";
+  });
+  return { ok: fabricated.length === 0, fabricated, corrected };
 }
 
 /* ============================================================

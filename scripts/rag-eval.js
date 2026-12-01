@@ -71,6 +71,15 @@ console.log("  Recall@1     " + pct(A.r1) + "      " + pct(B.r1) + "            
 console.log("  Recall@3     " + pct(A.r3) + "      " + pct(B.r3) + "                " + delta(A.r3, B.r3));
 console.log("  Recall@5     " + pct(A.r5) + "      " + pct(B.r5) + "                " + delta(A.r5, B.r5));
 console.log(
+  "  HitRate@3    " +
+    pct(A.r3) +
+    "      " +
+    pct(B.r3) +
+    "                " +
+    delta(A.r3, B.r3) +
+    "   （标准文档进入 Top3 的题数占比）"
+);
+console.log(
   "  MRR          " +
     A.mrr.toFixed(3) +
     "      " +
@@ -110,8 +119,24 @@ fs.writeFileSync(
       generatedAt: new Date().toISOString(),
       questions: items.length,
       kbDocs: M.KB.length,
-      bm25Only: { recallAt1: A.r1, recallAt3: A.r3, recallAt5: A.r5, mrr: +A.mrr.toFixed(4) },
-      bm25PlusHashVec: { recallAt1: B.r1, recallAt3: B.r3, recallAt5: B.r5, mrr: +B.mrr.toFixed(4) },
+      bm25Only: {
+        recallAt1: A.r1,
+        recallAt3: A.r3,
+        recallAt5: A.r5,
+        mrr: +A.mrr.toFixed(4),
+        hitRateAt1: A.r1,
+        hitRateAt3: A.r3,
+        hitRateAt5: A.r5,
+      },
+      bm25PlusHashVec: {
+        recallAt1: B.r1,
+        recallAt3: B.r3,
+        recallAt5: B.r5,
+        mrr: +B.mrr.toFixed(4),
+        hitRateAt1: B.r1,
+        hitRateAt3: B.r3,
+        hitRateAt5: B.r5,
+      },
       bm25PlusMinilm: prevMinilm,
       hybridMissTop5: misses.map((m) => m.q),
     },
