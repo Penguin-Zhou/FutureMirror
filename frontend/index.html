@@ -1351,6 +1351,10 @@ curl "$BASE/api/interviews?sharecode=$SC" \
               <div class="live-hint" id="live-hint">发送第一条回答后开始追踪</div>
             </div>
             <div class="aside-title">面试官团队时间线</div>
+            <div id="decision-trace-hint" class="hint" style="margin:2px 0 6px;font-size:11.5px;color:var(--faint)">
+              🎛 Agent 已决策 <b id="decision-count">0</b> 次（Observe→Thought→Action 全链路） ·
+              <span style="cursor:pointer;text-decoration:underline" onclick="openEvaluatorGate()">在开发者模式查看完整决策日志 →</span>
+            </div>
             <div id="timeline">
               <div class="tl-item" style="color:var(--faint)">面试开始后，这里实时展示提问规划、资料检索与证据记录。</div>
             </div>
@@ -1709,6 +1713,7 @@ curl "$BASE/api/interviews?sharecode=$SC" \
       </div>
       <div class="llm-actions">
         <button class="btn btn-primary btn-sm" onclick="saveLlm()">启用真实模型</button>
+        <button class="btn btn-outline btn-sm" onclick="fillDemoKeyHint()">🔑 填入体验 API Key</button>
         <button class="btn btn-outline btn-sm" onclick="showPromptViewer()">👁 查看当前 Prompt</button>
         <button class="btn btn-outline btn-sm" onclick="clearLlm()">清除并回到 Mock</button>
         <span class="hint">🔒 Key 仅保存于当前标签页 sessionStorage，关闭即清除；请求由浏览器直连所选服务商，不经过任何第三方服务器。</span>

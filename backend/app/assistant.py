@@ -332,5 +332,14 @@ def build_messages(question: str, hits: list[dict[str, Any]],
 
 
 def citations_of(hits: list[dict[str, Any]]) -> list[dict[str, str]]:
-    """下发给前端的引用元数据：只给标题与来源，不重复传正文（省一半流量）。"""
-    return [{"title": h.get("title", ""), "source": h.get("source", "")} for h in hits]
+    """下发给前端的引用元数据：标题、来源与 120 字悬浮原文片段（v90 评委自检补强）。
+    不重复传全文（省流量），但足以支撑「悬停引用 → 弹出知识库原文」的核验体验。"""
+    out = []
+    for h in hits:
+        snippet = re.sub(r"\s+", " ", str(h.get("content", ""))).strip()
+        out.append({
+            "title": h.get("title", ""),
+            "source": h.get("source", ""),
+            "snippet": (snippet[:120] + "…") if len(snippet) > 120 else snippet,
+        })
+    return out

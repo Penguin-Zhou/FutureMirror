@@ -241,9 +241,13 @@ def test_build_messages_flags_empty_retrieval():
     assert "没有命中" in msgs[-1]["content"]
 
 
-def test_citations_only_carry_title_and_source():
-    cites = A.citations_of([{"title": "T", "source": "S", "content": "很长的正文"}])
-    assert cites == [{"title": "T", "source": "S"}]
+def test_citations_carry_hover_snippet():
+    """v90 补强：引用带 120 字原文片段，供前端悬停弹出知识库原文。"""
+    cites = A.citations_of([{"title": "T", "source": "S",
+                             "content": "很长的正文" + "x" * 200}])
+    assert cites[0]["title"] == "T" and cites[0]["source"] == "S"
+    assert cites[0]["snippet"].startswith("很长的正文") and cites[0]["snippet"].endswith("…")
+    assert len(cites[0]["snippet"]) <= 121
 
 
 # ---------------- 跨进程记账（v68） ----------------

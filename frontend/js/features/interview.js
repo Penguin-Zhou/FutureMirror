@@ -257,6 +257,13 @@ function clearLlm() {
   // v22.1：后端在线时清了直连 Key 也不会回到 Mock（还是走后端），文案要说清
   toast(fmApi.backendReady() ? "已清除直连 Key，仍走后端模型" : "已清除 Key，回到 Mock 模式");
 }
+/* v90 自检补强：「填入体验 API Key」指路按钮——不内置任何 Key（诚信），
+ * 引导访客免费领取 glm-4-flash Key 后三件套填入即可直连真实模型。 */
+function fillDemoKeyHint() {
+  const keyInput = $("llm-key");
+  if (keyInput) keyInput.focus();
+  toast("体验 Key 免费领：open.bigmodel.cn 注册即得 glm-4-flash Key → 粘贴到下方「API Key」→ 点「启用真实模型」。Key 仅存本地，不经我方服务器。");
+}
 function updateLlmStatus() {
   const el = $("llm-status");
   if (el) {
@@ -487,6 +494,9 @@ function logAgentDecision(entry) {
       confidence: entry.confidence || null,
     });
     if (session.decisions.length > 60) session.decisions.splice(0, session.decisions.length - 60);
+    /* v90 补强：侧栏实时决策计数，让访客感知 trace 存在（完整链路在开发者模式） */
+    const dc = $("decision-count");
+    if (dc) dc.textContent = String(session.decisions.length);
   } catch (e) { /* 记录失败不影响面试主流程 */ }
 }
 

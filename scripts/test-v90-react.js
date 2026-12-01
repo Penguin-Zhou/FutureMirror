@@ -146,5 +146,19 @@ ok(mpy.includes("/api/mcp/sse") && mpy.includes("/api/mcp/messages"), "MCP SSE �
 ok(mpy.includes("mcp_mod.handle(body)"), "SSE 与 stdio 共用协议分发 handle()");
 ok(doc.includes("没有外部客户端录屏"), "文档如实声明缺少外部 MCP 客户端录屏");
 
+console.log("\n== G. 评委自检三处补强 ==");
+const asstG = rd("backend/app/assistant.py");
+ok(asstG.includes('"snippet"') && asstG.includes("悬浮原文片段"), "citations_of 下发 120 字悬浮原文片段");
+ok(
+  rd("frontend/js/features/assistant.js").includes('title="${escHtml(`[${i + 1}] ${tip}`)}"'),
+  "引用条悬停 title 展示知识库原文片段"
+);
+const ivG = rd("frontend/js/features/interview.js");
+ok(ivG.includes("decision-count") && iv.includes("fillDemoKeyHint"), "侧栏决策计数徽标 + BYOK 指路按钮已接线");
+const idxG = rd("frontend/index.html");
+ok(idxG.includes("decision-trace-hint") && idx.includes("openEvaluatorGate()"), "决策指路入口在面试侧栏可见");
+ok(idxG.includes("填入体验 API Key") && idx.includes("fillDemoKeyHint()"), "「填入体验 API Key」按钮已上页面");
+ok(ivG.includes("open.bigmodel.cn"), "BYOK 引导写明免费领 Key 途径（不内置假 Key）");
+
 console.log(`\n合计 ${pass + fail} 项：通过 ${pass}，失败 ${fail}`);
 process.exit(fail ? 1 : 0);

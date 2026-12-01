@@ -318,6 +318,7 @@
   "fillChatSuggestion": "writable",
   "fillCodeDemo": "writable",
   "fillDemo": "writable",
+  "fillDemoKeyHint": "writable",
   "fillDimSheet": "writable",
   "fillJobseekDemo": "writable",
   "fillResumeDemo": "writable",

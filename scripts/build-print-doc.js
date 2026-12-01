@@ -127,12 +127,12 @@ html = html.slice(0, firstH3) + summaryTable + "\n" + html.slice(ch10Close);
 const PRINT_TUNE = `<style id="bp-print-tune">
 @page { size: A4; margin: 7mm 7mm; }
 @media print {
-  html, body { font-size: 8.0pt !important; line-height: 1.25 !important; }
+  html, body { font-size: 8.0pt !important; line-height: 1.22 !important; }
   .page { max-width: none !important; padding: 0 !important; }
   h1 { font-size: 16pt !important; }
   h2 { font-size: 13pt !important; }
-  h3 { font-size: 11pt !important; }
-  h4 { font-size: 9.2pt !important; }
+  h3 { font-size: 11pt !important; margin-top: 6px !important; }
+  h4 { font-size: 9.2pt !important; margin-top: 5px !important; }
   table { font-size: 7.5pt !important; }
   .callout { padding: 5px 8px !important; margin: 6px 0 !important; }
   li { margin-bottom: 0 !important; }

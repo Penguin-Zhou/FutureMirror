@@ -186,7 +186,7 @@ async function sendAiAssistant() {
       }, ctrl.signal);
       if (bubble) aiStreamDone(bubble, full);
       if (hits.length) {
-        aiCitationLine(hits.map(h => ({ title: h.source || h.title })));
+        aiCitationLine(hits.map(h => ({ title: h.source || h.title, snippet: String(h.content || "").slice(0, 120) })));
       }
     } catch (e) {
       if (bubble) {
@@ -236,8 +236,12 @@ function aiCitationLine(list) {
   if (!box) return;
   const div = document.createElement("div");
   div.className = "ai-actions ai-cite";
+  /* v90 补强：悬停引用弹出知识库原文片段（snippet 由后端 citations_of 下发） */
   div.innerHTML = `<span style="font-size:11.5px;color:var(--faint)">引用：${list
-    .map((c, i) => `[${i + 1}] ${escHtml(c.title || c.source || "")}`).join(" · ")}</span>`;
+    .map((c, i) => {
+      const tip = c.snippet ? `原文片段：${c.snippet}` : (c.title || c.source || "");
+      return `<span title="${escHtml(`[${i + 1}] ${tip}`)}" style="cursor:help">[${i + 1}] ${escHtml(c.title || c.source || "")}</span>`;
+    }).join(" · ")}</span>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
