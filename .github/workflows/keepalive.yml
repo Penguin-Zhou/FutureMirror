@@ -1,0 +1,53 @@
+# keepalive —— 镜像站定时探活（国赛演示期保可用）
+# 每 10 分钟 curl 镜像 /api/health（带分享码），失败自动重试 3 次；
+# 仍失败则在仓库开/追评一个告警 issue，便于第一时间发现链接失效。
+# 首页与 API 双探：首页 200 且 health.ok=true 视为存活。
+name: keepalive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 探活（重试 3 次）
+        id: probe
+        run: |
+          BASE="https://futuremirror-demo.app.workbuddy.host"
+          SC="?sharecode=ZU6FKJDEK7"
+          ok=0
+          for i in 1 2 3; do
+            home=$(curl -s -o /dev/null -m 25 -w "%{http_code}" "$BASE/$SC")
+            body=$(curl -s -m 25 "$BASE/api/health$SC")
+            echo "attempt $i: home=$home health=$body"
+            if [ "$home" = "200" ] && echo "$body" | grep -q '"ok":true'; then
+              ok=1
+              break
+            fi
+            sleep 20
+          done
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          test "$ok" = "1"
+
+      - name: 失败上报（单 issue 追评，避免刷屏）
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          STAMP=$(date -u +"%Y-%m-%d %H:%M UTC")
+          NUM=$(gh issue list -R "$GITHUB_REPOSITORY" --search "keepalive in:title state:open" --json number --jq ".[0].number" 2>/dev/null || true)
+          if [ -n "$NUM" ] && [ "$NUM" != "null" ]; then
+            gh issue comment "$NUM" -R "$GITHUB_REPOSITORY" --body "🔴 $STAMP 探活失败（3 次重试均未通过）。检查 workbuddy host 服务状态，必要时切换备用部署。"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "keepalive：镜像探活失败" --body "🔴 $STAMP 镜像连续 3 次探活失败（首页非 200 或 health.ok != true）。检查 workbuddy host 服务状态，必要时切换备用部署。"
+          fi
