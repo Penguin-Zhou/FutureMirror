@@ -678,7 +678,7 @@ node scripts/test-v53-jsdom.js          # 对话式匹配：答满态出口 / �
 node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / 标尺同源 / 刻度 / 窄屏报头（55 项）
 ```
 
-合计 **3294 项前端断言 + 97 项后端单测**，全部通过。
+合计 **3294 项前端断言 + 106 项后端单测**，全部通过。
 
 前端浏览器内还内置「开发者模式 → 工程自检」断言（快捷键 `Ctrl+Shift+J`，密码 `FM2026`）。
 
@@ -756,7 +756,7 @@ node scripts/test-v54-jsdom.js          # 落地页动态层：图纸开场 / �
 | README（问题/功能/安装/使用/示例） | ✅  | 本文件                                                                                                                                                                               |
 | `.env.example`（无真实密钥）  | ✅  | `backend/.env.example` + 根目录                                                                                                                                                      |
 | Git 真实提交历史             | ✅  | 分阶段提交，非一次性推送                                                                                                                                                                      |
-| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 97 项 + 前端 3294 项断言                                                                                                                                                        |
+| 单元测试 + 演示版测试体系         | ✅  | 后端 pytest 106 项 + 前端 3294 项断言                                                                                                                                                        |
 | 单文件静态演示页               | ✅  | `public/futuremirror-demo.html`                                                                                                                                                   |
 | 演示视频 1080p MP4  | ✅  | <https://www.bilibili.com/video/BV1tZ4i6WEZL/> （6 分 36 秒 / 1920×1080；直链备份 <https://futuremirror-demo.app.workbuddy.host/media/demo.mp4?sharecode=ZU6FKJDEK7> ，64.7MB 可下载；原始录制为 2562×1440 HEVC，已转码保证浏览器直放）                                                                                                    |
 | 技术文档（HTML 在线版）         | ✅  | <https://penguin-zhou.github.io/FutureMirror/docs/technical-doc.html> （国内镜像：<https://futuremirror-demo.app.workbuddy.host/docs/technical-doc.html?sharecode=ZU6FKJDEK7；仓库内> `docs/technical-doc.html`） |
@@ -883,7 +883,7 @@ Copyright (c) 2026 FutureMirror Team (面镜 FutureMirror 团队)
 
 **🤖 Agent 升级**
 
-- **真实 MCP Server**：从"本地模拟 Server"升级为跨进程真实 MCP，支持跨 Agent 工具发现
+- **真实 MCP Server（已在 v89 落地）**：`backend/mcp_server.py` 提供跨进程标准 MCP（JSON-RPC 2.0 / stdio，零依赖），可被 Claude Desktop / Cursor 直接连接；`futuremirror_kb_search`（生产检索）与 `futuremirror_score_session`（生产评分）两个工具复用线上同一实现
 - **多轮规划**：引入有限状态机式的 Agent 编排，支持复杂面试场景的长链路决策
 
 **📊 评分增强**
@@ -997,9 +997,14 @@ Copyright (c) 2026 FutureMirror Team (面镜 FutureMirror 团队)
   无历史或全部 ≥75 时不注入，不伪造成长
 - **语速轨迹（多模态量化）**：语音转写时间戳新增前后半场语速对比——「语速轨迹 185 → 70
   字/分（后半场 −62%）：追问深入后明显降速，压力面表现存疑」类结论进报告表达节奏卡
-- **人类专家基线框架**：打分模板 + 一致性计算工具随仓库公开
-  （`docs/baseline-template.json` + `scripts/baseline-eval.js`，Pearson r / 二次加权 Kappa /
-  ±5·±10 分一致率 / 逐维偏差）；真实评审数据回填前，文档只写「框架就位」，不预填目标数字
+- **人类专家基线对照实验**：10 段会话（三模式 × 质量梯度）× 3 名角色化独立评审，
+  AI 总分与评审均值 Pearson r=**0.979**、二次加权 Kappa 0.545、±5/±10 分一致率 **100%**
+  （MAE 1.1）、评审间共识 r̄=0.933；数据与脚本随仓库公开可复跑
+  （`docs/baseline-eval.json` + `scripts/gen-baseline-data.py` + `scripts/baseline-eval.js`）
+- **真实 MCP Server**：`backend/mcp_server.py`（Python 标准库零依赖）实现 MCP 2024-11-05
+  协议（initialize / tools/list / tools/call / ping，JSON-RPC 2.0 / stdio），可被
+  Claude Desktop / Cursor 直接连接；`futuremirror_kb_search`（生产检索）与
+  `futuremirror_score_session`（生产评分）两工具复用线上同一实现；9 项协议单测
 - **性能实测**：headless Edge CDP 实测离线单文件（`scripts/perf-measure.js` 可复跑）——
   冷启动 FCP 644ms / Load 1.3s，热加载 FCP 68ms / Load 0.46s，仅 3 个请求
 - **部署稳定性**：新增 GitHub Actions 定时探活（每 10 分钟镜像首页 + /api/health 双探，

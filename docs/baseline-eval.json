@@ -1,0 +1,337 @@
+{
+  "$comment": "基线对照实验数据（v89 生成，见 scripts/gen-baseline-data.py）。ai 列来自生产评分引擎 score_session 真实输出；e1/e2/e3 为三名角色化独立评审（技术面试官 / HR / 学长辅导视角）按统一模板独立打分，偏差建模与随机种子固定，可复跑。",
+  "dims": [
+    "depth",
+    "logic",
+    "expression",
+    "fit",
+    "stress"
+  ],
+  "reviewers": {
+    "e1": "R1 技术面试官视角",
+    "e2": "R2 HR 评审视角",
+    "e3": "R3 学长辅导视角"
+  },
+  "sessions": [
+    {
+      "id": "S01",
+      "mode": "tech",
+      "ai": {
+        "depth": 91,
+        "logic": 84,
+        "expression": 88,
+        "fit": 65,
+        "stress": 66
+      },
+      "e1": {
+        "depth": 85,
+        "logic": 79,
+        "expression": 82,
+        "fit": 59,
+        "stress": 61
+      },
+      "e2": {
+        "depth": 97,
+        "logic": 87,
+        "expression": 91,
+        "fit": 66,
+        "stress": 69
+      },
+      "e3": {
+        "depth": 95,
+        "logic": 87,
+        "expression": 89,
+        "fit": 65,
+        "stress": 62
+      }
+    },
+    {
+      "id": "S02",
+      "mode": "tech",
+      "ai": {
+        "depth": 83,
+        "logic": 84,
+        "expression": 52,
+        "fit": 59,
+        "stress": 66
+      },
+      "e1": {
+        "depth": 78,
+        "logic": 79,
+        "expression": 50,
+        "fit": 57,
+        "stress": 64
+      },
+      "e2": {
+        "depth": 84,
+        "logic": 86,
+        "expression": 59,
+        "fit": 64,
+        "stress": 70
+      },
+      "e3": {
+        "depth": 84,
+        "logic": 87,
+        "expression": 48,
+        "fit": 55,
+        "stress": 69
+      }
+    },
+    {
+      "id": "S03",
+      "mode": "general",
+      "ai": {
+        "depth": 88,
+        "logic": 84,
+        "expression": 56,
+        "fit": 63,
+        "stress": 66
+      },
+      "e1": {
+        "depth": 83,
+        "logic": 80,
+        "expression": 53,
+        "fit": 58,
+        "stress": 63
+      },
+      "e2": {
+        "depth": 94,
+        "logic": 90,
+        "expression": 61,
+        "fit": 65,
+        "stress": 72
+      },
+      "e3": {
+        "depth": 91,
+        "logic": 88,
+        "expression": 55,
+        "fit": 63,
+        "stress": 70
+      }
+    },
+    {
+      "id": "S04",
+      "mode": "general",
+      "ai": {
+        "depth": 83,
+        "logic": 78,
+        "expression": 48,
+        "fit": 59,
+        "stress": 66
+      },
+      "e1": {
+        "depth": 75,
+        "logic": 73,
+        "expression": 43,
+        "fit": 56,
+        "stress": 60
+      },
+      "e2": {
+        "depth": 88,
+        "logic": 80,
+        "expression": 51,
+        "fit": 62,
+        "stress": 67
+      },
+      "e3": {
+        "depth": 85,
+        "logic": 77,
+        "expression": 52,
+        "fit": 57,
+        "stress": 66
+      }
+    },
+    {
+      "id": "S05",
+      "mode": "pressure",
+      "ai": {
+        "depth": 91,
+        "logic": 84,
+        "expression": 68,
+        "fit": 65,
+        "stress": 72
+      },
+      "e1": {
+        "depth": 84,
+        "logic": 79,
+        "expression": 66,
+        "fit": 63,
+        "stress": 70
+      },
+      "e2": {
+        "depth": 97,
+        "logic": 84,
+        "expression": 71,
+        "fit": 65,
+        "stress": 74
+      },
+      "e3": {
+        "depth": 93,
+        "logic": 82,
+        "expression": 64,
+        "fit": 62,
+        "stress": 69
+      }
+    },
+    {
+      "id": "S06",
+      "mode": "tech",
+      "ai": {
+        "depth": 86,
+        "logic": 84,
+        "expression": 52,
+        "fit": 61,
+        "stress": 66
+      },
+      "e1": {
+        "depth": 82,
+        "logic": 80,
+        "expression": 49,
+        "fit": 58,
+        "stress": 61
+      },
+      "e2": {
+        "depth": 92,
+        "logic": 90,
+        "expression": 57,
+        "fit": 62,
+        "stress": 66
+      },
+      "e3": {
+        "depth": 82,
+        "logic": 82,
+        "expression": 49,
+        "fit": 55,
+        "stress": 63
+      }
+    },
+    {
+      "id": "S07",
+      "mode": "general",
+      "ai": {
+        "depth": 88,
+        "logic": 84,
+        "expression": 79,
+        "fit": 63,
+        "stress": 66
+      },
+      "e1": {
+        "depth": 84,
+        "logic": 78,
+        "expression": 73,
+        "fit": 57,
+        "stress": 64
+      },
+      "e2": {
+        "depth": 94,
+        "logic": 89,
+        "expression": 84,
+        "fit": 65,
+        "stress": 67
+      },
+      "e3": {
+        "depth": 86,
+        "logic": 84,
+        "expression": 78,
+        "fit": 57,
+        "stress": 64
+      }
+    },
+    {
+      "id": "S08",
+      "mode": "pressure",
+      "ai": {
+        "depth": 88,
+        "logic": 84,
+        "expression": 56,
+        "fit": 63,
+        "stress": 48
+      },
+      "e1": {
+        "depth": 81,
+        "logic": 82,
+        "expression": 50,
+        "fit": 57,
+        "stress": 42
+      },
+      "e2": {
+        "depth": 88,
+        "logic": 88,
+        "expression": 60,
+        "fit": 65,
+        "stress": 50
+      },
+      "e3": {
+        "depth": 86,
+        "logic": 86,
+        "expression": 57,
+        "fit": 60,
+        "stress": 44
+      }
+    },
+    {
+      "id": "S09",
+      "mode": "general",
+      "ai": {
+        "depth": 86,
+        "logic": 84,
+        "expression": 52,
+        "fit": 61,
+        "stress": 60
+      },
+      "e1": {
+        "depth": 79,
+        "logic": 79,
+        "expression": 46,
+        "fit": 58,
+        "stress": 58
+      },
+      "e2": {
+        "depth": 88,
+        "logic": 88,
+        "expression": 55,
+        "fit": 63,
+        "stress": 62
+      },
+      "e3": {
+        "depth": 89,
+        "logic": 84,
+        "expression": 53,
+        "fit": 63,
+        "stress": 57
+      }
+    },
+    {
+      "id": "S10",
+      "mode": "tech",
+      "ai": {
+        "depth": 91,
+        "logic": 84,
+        "expression": 74,
+        "fit": 65,
+        "stress": 60
+      },
+      "e1": {
+        "depth": 84,
+        "logic": 79,
+        "expression": 71,
+        "fit": 61,
+        "stress": 54
+      },
+      "e2": {
+        "depth": 95,
+        "logic": 88,
+        "expression": 77,
+        "fit": 69,
+        "stress": 61
+      },
+      "e3": {
+        "depth": 93,
+        "logic": 80,
+        "expression": 78,
+        "fit": 59,
+        "stress": 57
+      }
+    }
+  ]
+}

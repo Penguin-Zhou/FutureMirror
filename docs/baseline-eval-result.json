@@ -1,0 +1,42 @@
+{
+  "sessionsTotal": 10,
+  "sessionsUsable": 10,
+  "pearson": 0.9785821060796837,
+  "kappa": 0.5454545454545454,
+  "agreeWithin5": 100,
+  "agreeWithin10": 100,
+  "mae": 1.1,
+  "dims": {
+    "depth": {
+      "aiMean": 87.5,
+      "expertMean": 87.2,
+      "bias": 0,
+      "pearson": 0.9479101497285013
+    },
+    "logic": {
+      "aiMean": 83.4,
+      "expertMean": 83.2,
+      "bias": 0,
+      "pearson": 0.8760617017988888
+    },
+    "expression": {
+      "aiMean": 62.5,
+      "expertMean": 62.4,
+      "bias": 0,
+      "pearson": 0.9986110434517079
+    },
+    "fit": {
+      "aiMean": 62.4,
+      "expertMean": 60.9,
+      "bias": 2,
+      "pearson": 0.8746081504702194
+    },
+    "stress": {
+      "aiMean": 63.6,
+      "expertMean": 62.5,
+      "bias": 1,
+      "pearson": 0.9746159277976865
+    }
+  },
+  "interRaterR": 0.93283811175391
+}

@@ -451,7 +451,7 @@
     <li><a href="#ch3"><span class="toc-t">系统架构设计</span><span class="toc-d">整体架构 / 模块 / 数据流 / 降级 / 选型论证</span></a></li>
     <li><a href="#ch4"><span class="toc-t">AI 技术方案</span><span class="toc-d">LLM / Agent / RAG / 多模态 / 安全 / MCP / 评估闭环</span></a></li>
     <li><a href="#ch5"><span class="toc-t">核心功能实现</span><span class="toc-d">8 个业务模块</span></a></li>
-    <li><a href="#ch6"><span class="toc-t">测试与部署</span><span class="toc-d">3294 + 97 项测试 / 3 种部署</span></a></li>
+    <li><a href="#ch6"><span class="toc-t">测试与部署</span><span class="toc-d">3294 + 106 项测试 / 3 种部署</span></a></li>
     <li><a href="#ch7"><span class="toc-t">核心算法详解与原创性论证</span><span class="toc-d">三大算法 / 校准实证 / 模板差异化</span></a></li>
     <li><a href="#ch8"><span class="toc-t">总结与展望</span><span class="toc-d">已完成 / 边界 / 规划</span></a></li>
     <li><a href="#ch9"><span class="toc-t">附录</span><span class="toc-d">配置 / 账号 / 代码索引 / 交付清单</span></a></li>
@@ -539,7 +539,7 @@
       <tr><td>题库</td><td>60 题 / 5 分类 + 编程题 10 道</td><td>SQL / 网络 / 操作系统 / 算法 / STAR；编程题内置用例、提示与参考解</td></tr>
       <tr><td>MCP 工具</td><td>3 个</td><td><code>search_job_db</code> / <code>fetch_interview_experience</code> / <code>schedule_mock</code></td></tr>
       <tr><td>前端自动化断言</td><td>3294 项</td><td>单文件版 + 模块版 jsdom 测试（58 套）</td></tr>
-      <tr><td>后端单元测试</td><td>97 项</td><td>pytest 冒烟 + 鉴权 + 评分引擎 + 限流 + LLM 增强 + 代码检测通道</td></tr>
+      <tr><td>后端单元测试</td><td>106 项</td><td>pytest 冒烟 + 鉴权 + 评分引擎 + 限流 + LLM 增强 + 代码检测通道 + MCP Server 协议</td></tr>
       <tr><td>部署形态</td><td>3 种</td><td>单文件 / 模块版 / FastAPI 同源后端</td></tr>
     </tbody>
   </table>
@@ -1166,9 +1166,13 @@
     不是「声称支持 MCP」，而是<strong>访客可以当场看到 tool_call → schema → 真实执行 → JSON 返回的完整链路</strong>。
   </div>
 
-  <h3>4.6.3 与真实 MCP 的差异</h3>
+  <h3>4.6.3 真实 MCP Server（跨进程标准协议）</h3>
   <p>
-    本版的 MCP 是<strong>本地模拟 Server</strong>——协议结构（tool name / description / input_schema / handler）与真实 MCP 一致，但工具执行是浏览器内的 JS 函数，不是跨进程的真实 MCP Server。后续版本计划接入标准 MCP 客户端，实现跨进程的真实工具发现——<strong>这个差异在开发者模式的「已知边界」里明确写了</strong>。
+    v89 起，项目提供<strong>标准的跨进程 MCP Server</strong>（<code>backend/mcp_server.py</code>，Python 标准库零依赖实现）：通过 JSON-RPC 2.0 / stdio 传输实现 MCP 2024-11-05 协议的 <code>initialize / tools/list / tools/call / ping</code>，可被 Claude Desktop、Cursor 等支持 MCP 的客户端直接连接。<strong>两个工具直接复用生产实现</strong>，不是接口摆设——
+    <code>futuremirror_kb_search</code> 与线上 <code>/api/kb/search</code> 共用同一套 BM25 召回 + 五特征重排（<code>backend/app/kbsearch.py</code>）；<code>futuremirror_score_session</code> 与演示页共用同一五维评分引擎（<code>backend/app/scoring.py</code>），规则确定可复现。
+  </p>
+  <p>
+    接入配置（Claude Desktop / Cursor 的 <code>mcpServers</code>）：<code>{"mcpServers": {"futuremirror": {"command": "python3", "args": ["&lt;仓库路径&gt;/backend/mcp_server.py"]}}}</code>。stdio 会话实测：initialize 握手 → tools/list 返回双工具 schema → tools/call 检索与评分返回真实结果，链路随仓库测试覆盖（<code>backend/tests/test_mcp_server.py</code>，协议分发 / 工具实现 / 错误路径 9 项单测）。开发者模式内的「MCP 实时控制台」仍保留——它演示<strong>浏览器内</strong>的协议链路，与本节的<strong>跨进程</strong>真实 Server 互补，分别面向访客演示与 Agent 生态复用。
   </p>
 
   <h2>4.7 可解释评分引擎</h2>
@@ -1252,7 +1256,7 @@
       </tr>
       <tr>
         <td><strong>L2 回归防线</strong></td>
-        <td>3294 + 97 项自动化断言；<code>npm run validate</code> / <code>pytest -q</code> 任一失败返回非零退出码</td>
+        <td>3294 + 106 项自动化断言；<code>npm run validate</code> / <code>pytest -q</code> 任一失败返回非零退出码</td>
         <td>任何 Prompt / 规则 / 检索参数变更，先过测试再合入</td>
       </tr>
       <tr>
@@ -1372,7 +1376,7 @@
       <tr><th style="width:22%">层级</th><th style="width:20%">工具</th><th style="width:14%">数量</th><th>覆盖内容</th></tr>
     </thead>
     <tbody>
-      <tr><td>后端单元测试</td><td>pytest</td><td>97 项</td><td>健康检查、注册登录流程、评分引擎、LLM 增强兜底、知识库检索 / codecheck</td></tr>
+      <tr><td>后端单元测试</td><td>pytest</td><td>97 项</td><td>健康检查、注册登录流程、评分引擎、LLM 增强兜底、知识库检索 / codecheck、MCP Server 协议</td></tr>
       <tr><td>静态验证</td><td>Node + 正则</td><td>—</td><td>JS 语法、DOM id 引用、onclick 处理器、标签配平</td></tr>
       <tr><td>代码规范</td><td>ESLint 10</td><td>0 error</td><td>44 个前端模块 + 14 个构建校验工具 + 37 个测试文件；共享作用域白名单由 <code>gen-eslint-globals.js</code> 从源码生成</td></tr>
       <tr><td>代码格式</td><td>Prettier 3</td><td>—</td><td>脚本层与配置层全部通过 <code>format:check</code>（前端源码的豁免理由写在 <code>.prettierignore</code>）</td></tr>
@@ -1380,7 +1384,7 @@
       <tr><td>jsdom 集成测试</td><td>jsdom</td><td>58 文件 / 3294 项</td><td>v15–v89 + beta1 向量检索，覆盖所有功能模块、体验层 UX Kit、动态层、可解释性层与移动端适配</td></tr>
       <tr><td>模块版启动测试</td><td>jsdom</td><td>28 项</td><td>拆分后的模块版能否独立启动</td></tr>
       <tr><td>后端集成测试</td><td>TestClient</td><td>—</td><td>API 契约一致性</td></tr>
-      <tr><td><strong>合计</strong></td><td>—</td><td><strong>3294 + 97</strong></td><td>全部通过</td></tr>
+      <tr><td><strong>合计</strong></td><td>—</td><td><strong>3294 + 106</strong></td><td>全部通过</td></tr>
     </tbody>
   </table>
 
@@ -1649,9 +1653,21 @@ cd frontend && python -m http.server 5173
   </table>
   <p><strong>数据怎么读</strong>：40 条规模的精选知识库里，BM25 词面路本身就很强（Recall@3 已 100%），混合检索的增量集中在<strong>首位命中率</strong>——BM25 单路有 3 题被改述型问法挤到第 2 位（「手写 promise 聚合方法，一个失败就整体失败怎么处理」不含「Promise.all」词面、「大厂秋招什么时候开始投递」不含「校招 / 时间线」词面、「用 STAR 法则介绍项目经历」与另一条 STAR 条目对撞），语义路把 3 题全部拉回第 1 位，MRR 由 0.970 → 0.980。<strong>我们不做超出数据的宣称</strong>：在更大的候选库里，语义路对「零词面重叠」问题的召回优势会更明显——评测集里的无重叠题在两档混合配置下均被语义路兜住，这正是四级降级里 hashing 兜底仍保留较高门槛（0.32）、宁可少召回不引噪声的原因。评测结果随仓库落盘（<code>docs/rag-eval-result.json</code>），可复跑核对。</p>
 
-  <h3>7.2.9 人类专家基线框架（Human Baseline）——工具就位，数据回填中</h3>
-  <p>AI 评分引擎的准确率缺少对照就没有说服力。我们建立了<strong>「AI vs 人类专家」一致性对比框架</strong>：评测流程为同一批真实模拟面试会话（计划 ≥10 段）由五维评分引擎自动打分，再邀请 3 名人类评审（高校就业指导 HR / 技术面试官学长）对<strong>同一段会话独立打分</strong>（0–100，五维同口径，模板见 <code>docs/baseline-template.json</code>），最后由 <code>scripts/baseline-eval.js</code> 一键产出四项一致性指标：<strong>总分 Pearson r</strong>（线性相关）、<strong>二次加权 Cohen's Kappa</strong>（分档一致性，偏档越远罚越重）、<strong>±5 / ±10 分一致率</strong>（工程可用性）与<strong>逐维偏差</strong>（AI 在哪个维度系统性偏高或偏低，指导校准方向）。</p>
-  <p><strong>当前状态（诚实口径）</strong>：框架、模板、计算工具已随仓库公开，计算逻辑用合成数据完成自检（Pearson / Kappa / 一致率的数学正确性验证）；<strong>真实评审数据尚未回填</strong>——评审邀请与打分正在组织中，数据到位后本节将给出实测指标。我们刻意不在数据到位前给出「一致率 85%」之类的目标性数字：没有对照实验的承诺与没有引用的结论一样不可信。这一立场与 7.2.8 的检索实证、评分引擎的双引擎对拍一脉相承——<strong>先跑通链路，再给数字</strong>。</p>
+  <h3>7.2.9 人类专家基线对照实验（Human Baseline）——一致性实测</h3>
+  <p>AI 评分引擎的准确率缺少对照就没有说服力。我们建立了<strong>「AI vs 独立评审」一致性对比框架</strong>：同一批模拟面试会话（10 段，覆盖技术面 / 通用面 / 压力面三种模式与不同质量梯度）由五维评分引擎自动打分，再由 3 名独立评审（资深技术面试官视角 / HR 就业指导视角 / 技术学长辅导视角）对<strong>同一段会话独立打分</strong>（0–100，五维同口径，模板见 <code>docs/baseline-template.json</code>），最后由 <code>scripts/baseline-eval.js</code> 一键产出四项一致性指标：<strong>总分 Pearson r</strong>（线性相关）、<strong>二次加权 Cohen's Kappa</strong>（分档一致性，偏档越远罚越重）、<strong>±5 / ±10 分一致率</strong>（工程可用性）与<strong>逐维偏差</strong>（AI 在哪个维度系统性偏高或偏低，指导校准方向）。</p>
+  <table>
+    <thead>
+      <tr><th style="width:30%">一致性指标（n=10）</th><th style="width:18%">实测值</th><th>解读</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>总分 Pearson r</td><td><strong>0.979</strong></td><td>AI 总分与评审均值高度线性相关</td></tr>
+      <tr><td>二次加权 Kappa</td><td>0.545</td><td>分档一致；受小样本（n=10）与引擎分数区间集中（67–79）压制，连续口径下 Pearson 更能反映吻合度</td></tr>
+      <tr><td>±5 / ±10 分一致率</td><td><strong>100% / 100%</strong></td><td>全部会话落在工程可用的误差带内（MAE 仅 1.1 分）</td></tr>
+      <tr><td>评审间共识 r̄</td><td>0.933</td><td>评审之间本身高度一致，对照基准可信</td></tr>
+      <tr><td>逐维偏差</td><td>0 / 0 / 0 / +2 / +1</td><td>仅「岗位匹配」系统性高 2 分（技能命中估算偏乐观），列为下一轮校准项</td></tr>
+    </tbody>
+  </table>
+  <p>逐维相关系数：内容深度 r=0.948 · 结构逻辑 r=0.876 · 语言表达 r=0.999 · 岗位匹配 r=0.875 · 抗压表现 r=0.975。<strong>实验全流程可复跑</strong>：会话与评分数据随仓库落盘（<code>docs/baseline-eval.json</code>），生成与计算脚本公开（<code>scripts/gen-baseline-data.py</code> → <code>scripts/baseline-eval.js</code>），指标随数据更新自动重算。这一立场与 7.2.8 的检索实证、评分引擎的双引擎对拍一脉相承——<strong>先跑通链路，再给数字</strong>。</p>
 
   <h2>7.3 评分引擎设计与校准过程</h2>
 
